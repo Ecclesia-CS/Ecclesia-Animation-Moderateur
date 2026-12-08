@@ -4,11 +4,14 @@
 >
 > **Pour une session à qui on demande « lance le chantier suivant »** : prends le **premier chantier de la section « À faire, dans l'ordre »** qui n'est pas marqué bloqué, exécute-le, et **mets ce fichier à jour** avant de finir — déplace l'entrée vers `docs/chantiers.md` avec son statut. Si tu n'y touches pas, la session suivante refera le même.
 
-Dernière mise à jour : **2026-10-09** (ouverture du chantier 164, allocation : modérateur laissé de côté, plan en discussion ; le 162a est fait ; conception 162 arbitrée, 162a/162b ajoutés ; le 158 est fait ; ajout des chantiers 158 à 162, liste de tâches 4 ; les 154 à 157 sont faits).
+Dernière mise à jour : **2026-12-08** (section « Chantiers en cours » corrigée : trois branches non mergées) ; précédente : **2026-10-09** (ouverture du chantier 164, allocation : modérateur laissé de côté, plan en discussion ; le 162a est fait ; conception 162 arbitrée, 162a/162b ajoutés ; le 158 est fait ; ajout des chantiers 158 à 162, liste de tâches 4 ; les 154 à 157 sont faits).
 
 ## Chantiers en cours
 
-> **Aucun chantier en cours au 2026-12-08.** Les quatre chantiers lancés en parallèle le 2026-10-23 (171 à 174), puis le 175, sont mergés dans `dev` et dans `main` (merge du 2026-10-23) ; `dev` et `main` pointent sur le même commit, aucune branche de chantier ouverte.
+> **Au 2026-12-08 (vérifié par `git fetch --prune`) : `dev` = `main` (merge du 2026-10-23, chantiers 169 à 175), mais trois branches de travail ne sont pas mergées dans `dev`.** Aucune n'a touché la base prod.
+> - **`claude/chantier-171b-validite`** (19/10, 3 commits) : analyse pré-débat alignée sur Polis + fiabilité des camps (« pas de camps nets »). Code et tests faits ; migration `20261019_chantier171b_cluster_validity.sql` **appliquée nulle part** (absente de `list_migrations` dev). ⚠️ **Collision de numéro** : le « 171 » de cette branche n'est pas le chantier 171 mergé dans `dev` le 23/10 (autocomplétion des binômes) — à renuméroter avant merge. Branche partie de `claude/chantier-171-polis` (supprimée de GitHub), 29 commits de retard sur `dev`. Fichiers : `src/lib/analysis.ts` (+ test), `AnalysisPanel.tsx`, `ResultsMapScreen.tsx`, `preDebateExport.ts`, la migration.
+> - **`claude/onboarding-mode-switch-visibility-3bfe48`** (chantier 163, 09/10) : onboarding non vu à la bascule distanciel → présentiel. **Cause non trouvée** (non reproduit) ; trous corrigés dans `VoteScreen.tsx` sans preuve qu'ils soient la cause ; diagnostic et points à observer en tête de l'`A_VERIFIER.md` de la branche. Jamais consigné dans `docs/chantiers.md` de `dev`. 91 commits de retard.
+> - **`claude/allocation-viz-tool-86c4bb`** : outil `bench/viz/` + commit « wip » du 09/10. **Aucun ancêtre commun avec `dev`** (ancien historique) : reprise manuelle uniquement. Contient des réglages d'allocation (« chantier 93 » du 18/09 : `UNMODERATED_TABLE_MIN = 6` ; wip : `TABLE_MIN = 7`, `TABLE_MAX_ACTIVE = 11`) **absents de `dev`** (5 / 5 / 14). À arbitrer par Jules : reprendre ou abandonner.
 
 > **Le 2026-10-19, le chantier 170 est fait** (bouton « Extraction données pré-débat » du superadmin, séance complète clôturée) — voir `docs/chantiers.md` et `A_VERIFIER.md` § Chantier 170. Front seul, **aucune migration**. Mergé dans `dev` puis dans `main`. Entrée « en cours » retirée.
 

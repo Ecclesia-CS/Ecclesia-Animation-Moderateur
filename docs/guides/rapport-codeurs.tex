@@ -3,16 +3,31 @@
 \begin{document}
 \entete{Rapport codeurs}{Comment le projet est construit, où il tourne, comment on y travaille}{Pour un développeur qui reprend le projet}
 
-\begin{astuce}[État au 8 décembre 2026]
-\textbf{Tout est à jour et tourne normalement.} Les branches \texttt{dev} et \texttt{main} pointent sur le même commit (dernier merge le 23 octobre 2026, chantiers 169 à 175). Aucun chantier n'est en cours, aucune branche de chantier n'est ouverte, aucune migration n'attend d'être appliquée sur la base de production.
-\end{astuce}
+\begin{attention}[État au 8 décembre 2026]
+\textbf{La production tourne normalement} : \texttt{dev} et \texttt{main} pointent sur le même commit (dernier merge le 23 octobre 2026, chantiers 169 à 175) et aucune migration n'attend d'être appliquée sur la base de production.
 
-\section{Ce que contient le dépôt}
-Le dépôt GitHub \texttt{ecclesia-cs/Ecclesia-Animation-Moderateur} contient deux projets indépendants :
+\textbf{Mais trois branches de travail ne sont pas mergées dans \texttt{dev}.} Aucune n'est en production, aucune n'a touché la base de production.
+\begin{itemize}
+  \item \texttt{claude/chantier-171b-validite} (19 octobre, 3 commits, par Maxence) : analyse pré-débat alignée sur Polis, puis fiabilité des camps affichée aux participants (« pas de camps nets »). Code et tests faits ; \textbf{sa migration est écrite mais appliquée nulle part}, pas même sur dev. \emph{Piège} : ce travail s'appelle « 171 » sur sa branche, alors que le chantier 171 mergé dans \texttt{dev} le 23 octobre est un autre sujet (autocomplétion des binômes). Il faudra le renuméroter, puis le rebaser sur \texttt{dev} (29 commits de retard).
+  \item \texttt{claude/onboarding-mode-switch-visibility-3bfe48} (chantier 163, 9 octobre) : des participants ne voyaient pas l'onboarding au passage distanciel \(\to\) présentiel. \textbf{Cause non trouvée} : le blocage n'a pas été reproduit. La branche corrige plusieurs trous dans \texttt{VoteScreen.tsx} sans preuve que ce soit la cause, et liste ce qu'il faut observer à la prochaine séance. 91 commits de retard sur \texttt{dev}.
+  \item \texttt{claude/allocation-viz-tool-86c4bb} : un outil de visualisation de l'allocation (\texttt{bench/viz/}), avec un dernier commit « travail en cours sauvegardé » du 9 octobre. Elle part d'un \textbf{ancien historique} sans ancêtre commun avec \texttt{dev} : impossible à merger telle quelle, seulement à reprendre à la main. Elle contient aussi des réglages d'allocation décidés le 18 septembre (plancher des tables sans modérateur à 6, tables animées de 7 à 11) qui \textbf{ne sont pas dans \texttt{dev}} (5 et 5 à 14). À arbitrer : reprendre ou abandonner.
+\end{itemize}
+\end{attention}
+
+\section{L'écosystème Ecclesia}
+L'organisation GitHub \texttt{Ecclesia-CS} porte deux dépôts utiles :
 \begin{enumerate}
-  \item \textbf{L'appli web de modération de débats} (dossier \texttt{src/}) : création de séances, vote sur des assertions, répartition en tables, débat modéré (file de parole, chronos), résultats. C'est le cœur du projet et le sujet de ce rapport.
-  \item \textbf{La transcription des débats} (dossier \texttt{transcription-debat/}) : un outil Python qui tourne hors ligne, sur un ordinateur (Whisper, puis anonymisation et correction). Il ne partage rien avec l'appli web ; sa documentation est dans \texttt{transcription-debat/CLAUDE.md}.
+  \item \textbf{\texttt{Ecclesia-Animation-Moderateur}} (ce dépôt), qui contient lui-même deux projets indépendants :
+  \begin{itemize}
+    \item \textbf{l'appli web de modération de débats} (\texttt{src/}) : séances, vote sur des assertions, répartition en tables, débat modéré, résultats. C'est le sujet de ce rapport ;
+    \item \textbf{la transcription des débats} (\texttt{transcription-debat/}) : un outil Python hors ligne (Whisper, anonymisation, correction), qui ne partage rien avec l'appli ; doc dans \texttt{transcription-debat/CLAUDE.md}.
+  \end{itemize}
+  \item \textbf{\texttt{ecclesia-centralesupelec}} : le \textbf{site public} d'Ecclesia, qui présente l'association et répertorie les débats. Il est publié sur Vercel (\url{ecclesia-centralesupelec.vercel.app}). Les liens entre les deux, vus depuis l'appli, sont de simples liens web : l'accueil de l'appli renvoie vers la liste des débats du site (\texttt{\#debats}), le menu « Documentation » vers ses fiches (biais cognitifs, arguments fallacieux), et l'appli a repris sa charte graphique (chantier 168).
 \end{enumerate}
+
+\begin{attention}[À compléter]
+Le dépôt du site n'a pas pu être lu lors de la rédaction (accès refusé à la session). Restent à vérifier dans ce dépôt : sa stack, s'il lit la base Supabase de l'appli ou s'il a ses propres données, et comment il récupère la liste des débats. L'appli, elle, n'appelle aucune donnée du site : elle ne fait qu'y renvoyer par des liens.
+\end{attention}
 
 \section{Les briques et leur rôle}
 L'appli n'a \textbf{pas de serveur à elle}. Le navigateur de chaque utilisateur parle directement à la base de données, qui fait elle-même respecter les droits. Voici les services en jeu :
