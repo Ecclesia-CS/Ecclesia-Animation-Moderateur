@@ -44,13 +44,20 @@ Les deux bases ont le même schéma, mais \textbf{pas les mêmes données} : une
 
 \textbf{Le code passe de dev à prod tout seul, par le merge git. Le schéma de la base, jamais.} Une migration SQL doit être appliquée deux fois, à la main : d'abord sur dev pour tester, puis sur prod au moment du merge vers \texttt{main}. Et son fichier \texttt{.sql} est commité dans \texttt{supabase/migrations/} au même moment, sans exception : c'est la seule façon de savoir ensuite ce qui manque à prod.
 
-\begin{attention}[Les bases Supabase se mettent parfois en pause]
-Sur le plan gratuit, Supabase \textbf{met en pause un projet qui n'a reçu aucune requête pendant une semaine environ}. L'appli affiche alors une erreur de connexion et rien ne marche. Les données ne sont pas perdues.
+\begin{attention}[Deux mises en veille automatiques à surveiller]
+\textbf{1. Supabase met en pause une base inactive.} Sur le plan gratuit, un projet qui n'a reçu aucune requête pendant une semaine environ est mis en pause. L'appli affiche alors une erreur de connexion et rien ne marche, mais les données ne sont pas perdues.
 \begin{itemize}
   \item La \textbf{prod} est protégée par le ping quotidien de GitHub (\texttt{supabase-ping.yml}).
   \item La \textbf{dev} ne l'est pas : elle s'endort dès qu'on ne teste plus pendant quelques jours. C'était le cas le 8 décembre 2026.
+  \item \textbf{Réveil} : tableau de bord Supabase, bouton « Restore project », ou demander à Claude, qui le fait par son accès Supabase. Il faut compter quelques minutes.
 \end{itemize}
-\textbf{Réveil} : tableau de bord Supabase, bouton « Restore project » (ou demander à Claude, qui le fait par son accès Supabase). Il faut compter quelques minutes.
+
+\textbf{2. GitHub suspend les tâches programmées d'un dépôt inactif.} Le dépôt est public, et GitHub \textbf{désactive les tâches automatiques programmées après 60 jours sans commit}. Cela touche les deux tâches quotidiennes : la \textbf{sauvegarde de la base} (\texttt{db-backup.yml}) \emph{et} le \textbf{ping de la prod}. Sans le ping, la prod finit à son tour en pause.
+\begin{itemize}
+  \item \textbf{À se rappeler} : après deux mois sans commit (creux entre deux semestres, par exemple), relancer chaque tâche une fois à la main. Dans GitHub : onglet \emph{Actions}, choisir la tâche, \emph{Enable workflow} si elle est désactivée, puis \emph{Run workflow}. Claude peut aussi le faire.
+  \item Le plus simple : pousser un petit commit sur \texttt{main} au moins une fois tous les deux mois.
+  \item Au 8 décembre 2026, le dernier commit sur \texttt{main} date du 23 octobre : sans nouveau commit, les deux tâches s'arrêtent vers le \textbf{22 décembre 2026}.
+\end{itemize}
 \end{attention}
 
 \section{Comment on travaille : par Claude}
