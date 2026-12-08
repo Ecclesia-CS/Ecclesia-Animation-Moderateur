@@ -10,22 +10,23 @@ Ecclesia, ce sont \textbf{deux logiciels distincts}, dans deux dépôts de l'org
 \toprule
  & \textbf{L'appli} & \textbf{Le site} \\
 \midrule
-À quoi il sert & Faire tourner les débats en direct : séances, votes, répartition en tables, débat modéré, résultats & Présenter Ecclesia et répertorier les débats (page publique) \\
+À quoi il sert & Faire tourner les débats en direct : séances, votes, répartition en tables, débat modéré, résultats & Vitrine de l'association : présentation, adhésion, carrousel des débats, une page par débat (post, fiche PDF, parfois la cartographie produite par la transcription), ressources pédagogiques \\
 Dépôt & \texttt{Ecclesia-Animation-Moderateur} & \texttt{ecclesia-centralesupelec} \\
-Stack & React, Vite, TypeScript, Tailwind & \emph{à vérifier} \\
-Hébergement & Vercel et GitHub Pages (prod), Vercel (dev) & Vercel (\texttt{ecclesia-centralesupelec.vercel.app}) \\
-Base de données & Supabase, une base prod et une base dev & \emph{à vérifier} (même base que l'appli ou non) \\
+Stack & React, Vite, TypeScript, Tailwind & Next.js, React, TypeScript, Tailwind \\
+Hébergement & Vercel et GitHub Pages (prod), Vercel (dev) & Vercel (\texttt{ecclesia-centralesupelec.vercel.app}) ; un seul environnement : un push sur \texttt{main} part en production \\
+Administration & \texttt{\#superadmin}, \texttt{\#asso} & \texttt{/admin}, protégé par un mot de passe \\
+Base de données & Supabase, une base prod et une base dev & Neon (PostgreSQL), une table \texttt{debats}, via Drizzle. \textbf{Aucun lien avec Supabase} \\
 \bottomrule
 \end{tabularx}
 
 \medskip
-\textbf{Ce qui les relie}, vu depuis l'appli : uniquement des liens web. L'accueil de l'appli renvoie vers la liste des débats du site (\texttt{\#debats}), son menu « Documentation » vers les fiches du site (biais cognitifs, arguments fallacieux), et l'appli a repris la charte graphique du site (chantier 168). L'appli ne lit aucune donnée du site.
+\textbf{Ce qui les relie}, vu depuis l'appli : uniquement des liens web. L'accueil de l'appli renvoie vers la liste des débats du site (\texttt{\#debats}), son menu « Documentation » vers les fiches du site (biais cognitifs, arguments fallacieux), et l'appli a repris la charte graphique du site (chantier 168). Aucune donnée ne circule entre les deux, dans un sens ni dans l'autre.
 
-Le dépôt de l'appli contient en outre un troisième outil, indépendant des deux : la \textbf{transcription des débats} (\texttt{transcription-debat/}), en Python, hors ligne (Whisper, anonymisation, correction) ; doc dans \texttt{transcription-debat/CLAUDE.md}.
+Le dépôt de l'appli contient en outre un troisième outil : la \textbf{transcription des débats} (\texttt{transcription-debat/}), en Python, hors ligne (Whisper, anonymisation, correction). Il ne partage rien avec l'appli ; ses cartographies de débat sont reprises sur le site. Doc dans \texttt{transcription-debat/CLAUDE.md}.
 
-\begin{attention}[À compléter]
-Dépôt du site non lu à la rédaction (accès refusé). Restent ouvertes les cases « à vérifier » et la façon dont le site obtient la liste des débats.
-\end{attention}
+\begin{astuce}[Le site en pratique]
+Les débats affichés viennent de la base Neon (saisis dans \texttt{/admin}) et de \texttt{src/content/debats.ts}. Neon met aussi en veille une base inactive, mais elle se réveille seule à la première requête, en quelques secondes : rien à faire, contrairement à Supabase. Son \texttt{CLAUDE.md} cite encore l'ancien emplacement du dépôt (\texttt{Antrimas/…}), avant son transfert dans \texttt{Ecclesia-CS}.
+\end{astuce}
 
 \begin{attention}[État de l'appli au 8 décembre 2026]
 \textbf{La production tourne normalement} : \texttt{dev} et \texttt{main} pointent sur le même commit (dernier merge le 23 octobre 2026, chantiers 169 à 175) et aucune migration n'attend d'être appliquée sur la base de production.
