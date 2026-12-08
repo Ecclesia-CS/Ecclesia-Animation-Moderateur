@@ -8,7 +8,7 @@ Dernière mise à jour : **2026-10-09** (ouverture du chantier 164, allocation :
 
 ## Chantiers en cours
 
-> **Le 2026-10-23, quatre chantiers sont lancés en parallèle depuis `dev`** (tâches dictées par Jules ; chacun sur sa branche `claude/chantier-17x-…`). À merger dans `dev` d'abord, `main` ensuite par la recette habituelle.
+> **Aucun chantier en cours au 2026-12-08.** Les quatre chantiers lancés en parallèle le 2026-10-23 (171 à 174), puis le 175, sont mergés dans `dev` et dans `main` (merge du 2026-10-23) ; `dev` et `main` pointent sur le même commit, aucune branche de chantier ouverte.
 
 > **Le 2026-10-19, le chantier 170 est fait** (bouton « Extraction données pré-débat » du superadmin, séance complète clôturée) — voir `docs/chantiers.md` et `A_VERIFIER.md` § Chantier 170. Front seul, **aucune migration**. Mergé dans `dev` puis dans `main`. Entrée « en cours » retirée.
 
