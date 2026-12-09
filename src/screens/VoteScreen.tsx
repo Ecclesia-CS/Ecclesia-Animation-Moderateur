@@ -27,7 +27,7 @@ import JoinTableForm from '../components/JoinTableForm'
 import ModeratorClaimModal from '../components/voting/ModeratorClaimModal'
 import { isConsentPoll, itemNoun, sessionTypeOf } from '../lib/phaseLabels'
 import ConsentVoteList from '../components/voting/ConsentVoteList'
-import { DOC_BIAIS_URL, DOC_FALLACIES_URL, DOC_INFO_LABEL, DOC_SUMMARY_LABEL, showPedagogyDocs } from '../lib/docLinks'
+import { DOC_BIAIS_URL, DOC_FALLACIES_URL, DOC_REGLES_URL, DOC_INFO_LABEL, DOC_SUMMARY_LABEL, showPedagogyDocs } from '../lib/docLinks'
 import ResultsMapScreen from './ResultsMapScreen'
 import RenamePseudoModal from '../components/voting/RenamePseudoModal'
 import ModeratorDeclareField from '../components/voting/ModeratorDeclareField'
@@ -1739,6 +1739,10 @@ function VoteToolsPanel({ session, onClose, onOpenNotes, onOpenModeratorClaim, o
           {/* Chantier 155 — sans objet dans un sondage (aucun débat). */}
           {showPedagogyDocs(sessionTypeOf(session)) && (
             <>
+              <a href={DOC_REGLES_URL} target="_blank" rel="noopener noreferrer" className={subLinkClass} onClick={onClose}>
+                <ExternalIcon />
+                Règles du débat
+              </a>
               <a href={DOC_BIAIS_URL} target="_blank" rel="noopener noreferrer" className={subLinkClass} onClick={onClose}>
                 <ExternalIcon />
                 Biais cognitifs

@@ -11,11 +11,13 @@ import type { SessionType } from './types'
 export const DOC_INFO_LABEL = 'Fiche info et résumé'
 export const DOC_SUMMARY_LABEL = 'Résumé fiche information'
 
+export const DOC_REGLES_URL = 'https://ecclesia-centralesupelec.vercel.app/ressources#regles-debat'
 export const DOC_BIAIS_URL = 'https://ecclesia-centralesupelec.vercel.app/ressources#biais-cognitifs'
 export const DOC_FALLACIES_URL = 'https://ecclesia-centralesupelec.vercel.app/ressources#arguments-fallacieux'
 
 /**
- * Les fiches pédagogiques « Biais cognitifs » et « Arguments fallacieux »
+ * Les fiches pédagogiques « Règles du débat », « Biais cognitifs » et
+ * « Arguments fallacieux »
  * portent sur l'argumentation d'un débat : sans objet dans un sondage, où
  * l'on ne fait que voter.
  */

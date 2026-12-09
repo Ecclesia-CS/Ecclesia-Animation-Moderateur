@@ -14,7 +14,7 @@ import RenamePseudoModal from './voting/RenamePseudoModal'
 import FondQuadrille from './FondQuadrille'
 import TableShareModal from './TableShareModal'
 import { sessionTypeOf } from '../lib/phaseLabels'
-import { DOC_BIAIS_URL, DOC_FALLACIES_URL, DOC_INFO_LABEL, DOC_SUMMARY_LABEL, showPedagogyDocs } from '../lib/docLinks'
+import { DOC_BIAIS_URL, DOC_FALLACIES_URL, DOC_REGLES_URL, DOC_INFO_LABEL, DOC_SUMMARY_LABEL, showPedagogyDocs } from '../lib/docLinks'
 
 type SessionDocs = {
   doc_info_url: string | null
@@ -222,6 +222,22 @@ export default function ParticipantToolsButton({ session, userPseudo, className 
                 )}
                 {showPedagogy && (
                   <>
+                    <a
+                      href={DOC_REGLES_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={subLinkClass}
+                      onClick={() => setPanelOpen(false)}
+                    >
+                      <svg className="w-4 h-4 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round"
+                          d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                        <polyline strokeLinecap="round" strokeLinejoin="round" points="15 3 21 3 21 9" />
+                        <line x1="10" y1="14" x2="21" y2="3" strokeLinecap="round" />
+                      </svg>
+                      Règles du débat
+                    </a>
                     <a
                       href={DOC_BIAIS_URL}
                       target="_blank"

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useSessionOrganizationName } from '../lib/organizations'
 import { sessionTypeOf } from '../lib/phaseLabels'
-import { DOC_BIAIS_URL, DOC_FALLACIES_URL, DOC_INFO_LABEL, DOC_SUMMARY_LABEL, showPedagogyDocs } from '../lib/docLinks'
+import { DOC_BIAIS_URL, DOC_FALLACIES_URL, DOC_REGLES_URL, DOC_INFO_LABEL, DOC_SUMMARY_LABEL, showPedagogyDocs } from '../lib/docLinks'
 import type { SessionType } from '../lib/types'
 import EnTeteFenetre from './EnTeteFenetre'
 
@@ -96,6 +96,7 @@ export default function DocumentationButton({ session, className, currentTableJo
               <>
                 {(doc_info_url || doc_summary_url || hasCollab) && <div className="mt-2 border-t border-bleu-fonce/10" />}
                 <p className={sectionLabelClass}>Pour débattre</p>
+                {lien(DOC_REGLES_URL, 'Règles du débat')}
                 {lien(DOC_BIAIS_URL, 'Biais cognitifs')}
                 {lien(DOC_FALLACIES_URL, 'Arguments fallacieux')}
               </>
