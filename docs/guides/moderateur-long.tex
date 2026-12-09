@@ -1,0 +1,286 @@
+\documentclass[11pt]{article}
+\usepackage{ecclesia-guide}
+\begin{document}
+\entete{Guide modérateur · version longue}{Toutes les options de la vue modérateur, et les autres formats de séance}{Pour le modérateur qui veut tout maîtriser}
+
+\textbf{Comment lire ce guide.} Le fil conducteur est une \textbf{séance complète} : une table de neuf personnes, au milieu du débat « Faut-il interdire la voiture en centre-ville ? ». Toutes les captures viennent de cette table. Les annexes décrivent ce qui change dans un \textbf{débat simple} et dans une \textbf{séance d'association}. La version courte suffit pour animer ; celle-ci explique chaque outil.
+
+\tableofcontents
+\newpage
+
+\section{Devenir modérateur}
+\subsection*{Se déclarer}
+Dans une séance complète, on se déclare modérateur au moment de l'inscription au vote présentiel : cochez \emph{Je suis modérateur de cette séance} et saisissez le \textbf{Code Ecclesia}. La case reste proposée pendant le vote et pendant l'allocation, pour ceux qui arrivent tard. L'organisateur peut aussi désigner lui-même un inscrit comme modérateur, depuis son espace superadmin.
+
+À l'allocation, l'appli place un modérateur à la tête de chaque table. Un modérateur ne compte pas comme participant : il n'occupe pas de place et son opinion n'entre pas dans l'équilibre des camps de sa table. S'il y a plus de modérateurs que de tables, ceux en surplus deviennent des participants ordinaires.
+
+\subsection*{Rejoindre sa table}
+\noindent\begin{minipage}[t]{0.55\linewidth}\vspace{0pt}
+Quand l'organisateur ouvre le débat, votre écran (lien ou QR code de la séance) affiche le numéro et le \textbf{code} de votre table. Touchez \bouton{Accéder à la table} : vous arrivez sur la vue modérateur.
+
+\textbf{Reprendre une table} : un modérateur arrivé en retard, ou placé à une autre table, choisit \emph{Je veux rejoindre une autre table}, puis \emph{Je suis modérateur de cette table} avec le Code Ecclesia. L'appli refuse si la table a déjà un animateur.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.4\linewidth}\vspace{0pt}\centering\fcolorbox{sable}{white}{\includegraphics[width=0.92\linewidth]{captures/moderateur-entree.jpg}}\par{\small\itshape\color{gray}L'écran de la table, à l'ouverture du débat.}\end{minipage}
+
+\begin{astuce}[Un seul modérateur par table]
+Une table n'a qu'un animateur, et un seul écran modérateur. Un administrateur qui s'assoit à une table depuis son navigateur n'en devient pas modérateur : pour animer, il passe par le code, comme tout le monde. L'organisateur voit qui anime quelle table, et peut retirer un modérateur, depuis son espace superadmin.
+\end{astuce}
+
+\par\smallskip\textbf{Le premier écran.}
+\noindent\begin{minipage}[t]{0.5\linewidth}\vspace{0pt}
+À la première ouverture de la table, une fenêtre résume les trois gestes du modérateur : glisser-déposer, donner ou retirer la parole, Outils Modo. Elle ne s'affiche qu'une fois par table.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.42\linewidth}\vspace{0pt}\centering\fcolorbox{sable}{white}{\includegraphics[width=0.62\linewidth]{captures/moderateur-accueil.jpg}}\end{minipage}
+
+\section{Anatomie de la vue modérateur}
+\capture[0.85\linewidth]{moderateur-vue.jpg}{La vue modérateur sur ordinateur.}
+
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{3.4cm}X@{}}
+En-tête & L'étape de la séance (\emph{Étape 4 · Débat}), le titre, votre nom, votre rôle et le \textbf{code de la table}. Trois boutons : \bouton{Documentation} (la fiche et les sources de la séance), \bouton{Outils Modo} (§ \ref{outils}) et \bouton{Quitter}. \\
+Carte de l'orateur & Qui parle, depuis quelle file, et les chronos (§ \ref{orateur}). \\
+Les deux files & Qui attend, dans quel ordre (§ \ref{files}). \\
+Sujets & Le sujet en cours, l'ajout d'un sujet à la file, le compteur « sujet suivant » (§ \ref{sujets}). \\
+Temps par camp & Le temps de parole cumulé par camp d'opinion (§ \ref{camps}). \\
+Participants & Le tableau des temps de parole et les boutons \emph{Donner la parole} (§ \ref{participants}). \\
+Présents & La colonne de droite : qui est assis à la table (§ \ref{participants}). \\
+\end{tabularx}
+
+\subsection*{Sur téléphone}
+\noindent\begin{minipage}[t]{0.3\linewidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{captures/moderateur-telephone.jpg}\end{minipage}\hfill
+\begin{minipage}[t]{0.3\linewidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{captures/moderateur-telephone-2.jpg}\end{minipage}\hfill
+\begin{minipage}[t]{0.34\linewidth}\vspace{0pt}
+Les mêmes blocs s'empilent. Quand on fait défiler la page, un \textbf{bandeau ocre} reste fixé en haut : le nom de l'orateur, son chrono et \bouton{Terminer}. On peut donc passer la parole sans remonter.
+
+Le tableau des participants devient une liste de cartes.
+\end{minipage}
+
+\begin{attention}[Quitter]
+\bouton{Quitter} vous fait sortir de la table. Pour une interruption, préférez \bouton{Pause}. Si vous fermez l'onglet par erreur, rouvrez le lien de la séance : l'appli vous ramène à votre table.
+\end{attention}
+
+\section{L'orateur, les chronos, la pause}\label{orateur}
+\capture[0.6\linewidth]{moderateur-orateur.jpg}{La carte de l'orateur.}
+\begin{itemize}
+  \item L'\textbf{étiquette} au-dessus du nom dit d'où vient la parole : \emph{Prendre la parole sur un autre sujet}, \emph{Demander la parole sur le sujet actuel}, ou \emph{Manuel} (parole donnée directement, hors file).
+  \item Le \textbf{grand chrono} est celui de l'orateur ; \textbf{Séance} est la durée totale des prises de parole de la table.
+  \item \bouton{Terminer la prise de parole} clôt le tour et passe la parole au suivant (§ \ref{files}).
+\end{itemize}
+
+\subsection*{La pause}
+\noindent\begin{minipage}[t]{0.5\linewidth}\vspace{0pt}
+\bouton{Pause} coupe le micro sans désigner de suivant : le tour de l'orateur est arrêté, mais l'appli garde son chrono. Deux choix ensuite :
+\begin{itemize}
+  \item \emph{Reprendre la parole} : le même orateur reprend, son chrono repart d'où il s'était arrêté ;
+  \item \emph{Passer au suivant} : la parole va au premier des files.
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\linewidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{captures/moderateur-pause.jpg}\end{minipage}
+
+\subsection*{Micro libre}
+\noindent\begin{minipage}[t]{0.5\linewidth}\vspace{0pt}
+Quand personne n'a la parole et que les files sont vides, la carte affiche \emph{Micro libre} et la durée de séance. Donnez la parole depuis le tableau des participants, ou attendez qu'un participant s'inscrive dans une file.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\linewidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{captures/moderateur-micro-libre.jpg}\end{minipage}
+
+\section{Les files d'attente}\label{files}
+\capture[0.95\linewidth]{moderateur-files.jpg}{Les deux files. Pour chacun : son rang, son temps de parole total et sa part du temps de la table.}
+
+Les participants s'inscrivent eux-mêmes, depuis leur écran, dans l'une des deux files :
+\begin{itemize}
+  \item \textbf{Prendre la parole sur un autre sujet} : pour aborder un nouveau point. Le participant peut noter son sujet en quelques mots ; il s'affiche sous son nom (ici, \emph{Les commerces du centre}).
+  \item \textbf{Demander la parole sur le sujet actuel} : pour réagir à ce qui vient d'être dit, et seulement pour cela.
+\end{itemize}
+
+\subsection*{Le passage automatique}
+Quand vous touchez \bouton{Terminer la prise de parole}, la parole va au \textbf{premier de la file « sujet actuel »}, et seulement si elle est vide, au premier de la file « autre sujet ». Ainsi, une réaction passe avant un changement de sujet. Si les deux files sont vides : micro libre.
+\capture[0.65\linewidth]{moderateur-suivant.jpg}{Après la fin du tour d'Alice, la parole est passée à Julien, premier de la file « sujet actuel ».}
+
+\subsection*{Réordonner, ajouter, retirer}
+\begin{itemize}
+  \item \textbf{Réordonner} : saisissez la poignée à six points d'une ligne et faites-la glisser plus haut ou plus bas. On peut aussi la faire passer d'une file à l'autre.
+  \item \textbf{Ajouter quelqu'un} : faites glisser sa ligne depuis le tableau des participants (poignée à gauche du nom) jusque dans une file, à la position voulue.
+  \item \textbf{Retirer} : la croix au bout de la ligne.
+\end{itemize}
+\begin{astuce}[Glisser-déposer]
+Sur ordinateur, maintenez le clic sur la poignée et déplacez. Sur téléphone, maintenez le doigt sur la poignée, puis glissez. Une bulle au nom du participant suit le geste ; relâché hors d'une file, rien ne change.
+\end{astuce}
+
+\section{Les sujets}\label{sujets}
+\capture[0.75\linewidth]{moderateur-sujets.jpg}{Le sujet en cours, l'ajout à la file, et le compteur « sujet suivant ».}
+\begin{itemize}
+  \item \textbf{Sujet en cours} : écrivez le sujet dont la table parle et \emph{Valider}. Les participants le voient en haut de leur écran. Effacez le texte et validez pour le retirer.
+  \item \textbf{Ajouter un sujet à la file} : vous inscrit vous-même dans la file « autre sujet », avec ce sujet. Une seule entrée à la fois : tant que votre sujet est dans la file, le champ est grisé.
+  \item \textbf{Sujet suivant} : chaque participant peut signaler qu'il souhaite passer à autre chose. La jauge montre combien le souhaitent (« 3 sur 9 »). Quand vous changez de sujet, \emph{Réinitialiser} remet le compteur à zéro.
+\end{itemize}
+
+\section{Participants et présents}\label{participants}
+\capture[0.72\linewidth]{moderateur-participants.jpg}{Le tableau des participants : l'orateur en ocre, en tête.}
+\begin{itemize}
+  \item \textbf{Tour actuel}, \textbf{Total} et \textbf{\%} : le temps de parole de chacun et sa part du temps de la table. C'est le repère pour solliciter ceux qui ne parlent pas.
+  \item \bouton{Donner la parole} : donne la parole immédiatement, hors file (étiquette \emph{Manuel}). L'orateur en cours perd la parole.
+  \item La \textbf{corbeille} exclut le participant : il est renvoyé à l'écran d'accueil et son historique de parole est supprimé. Une confirmation est demandée.
+  \item La \textbf{poignée} à gauche sert à le faire glisser dans une file (§ \ref{files}).
+\end{itemize}
+
+\noindent\begin{minipage}[t]{0.38\linewidth}\vspace{0pt}\centering\includegraphics[width=0.9\linewidth]{captures/moderateur-presents.jpg}\end{minipage}\hfill
+\begin{minipage}[t]{0.58\linewidth}\vspace{0pt}
+\textbf{Présents} : les personnes assises à la table.
+\begin{itemize}
+  \item Le badge vient des questions d'accueil : \emph{Actif} (censé prendre la parole), \emph{Intermédiaire} (pourrait la prendre), \emph{Passif} (ne la prend pas spontanément, mais peut la recevoir). Utile pour distribuer la parole.
+  \item Les petites icônes à droite indiquent dans quelle file la personne attend.
+  \item Un nom en grisé et en italique est affecté à votre table mais pas encore connecté.
+\end{itemize}
+\end{minipage}
+
+\section{Le temps de parole par camp}\label{camps}
+\noindent\begin{minipage}[t]{0.5\linewidth}\vspace{0pt}
+Les participants ont été répartis à partir de leurs votes en \textbf{camps d'opinion}. Ce bloc donne le temps de parole cumulé de chaque camp à votre table, pour vérifier qu'aucun ne monopolise le débat.
+
+Pour ne pas désigner une personne, il est volontairement \textbf{flou} : mis à jour toutes les 5 minutes, un camp n'apparaît qu'à partir de 2 personnes à la table et d'un temps cumulé suffisant. Il n'apparaît qu'à vous.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\linewidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{captures/moderateur-temps-camps.jpg}\end{minipage}
+
+\section{Les Outils Modo}\label{outils}
+\noindent\begin{minipage}[t]{0.36\linewidth}\vspace{0pt}\centering\includegraphics[width=0.95\linewidth]{captures/moderateur-outils.jpg}\end{minipage}\hfill
+\begin{minipage}[t]{0.6\linewidth}\vspace{0pt}
+\bouton{Outils Modo} regroupe tout ce qui ne sert pas à chaque instant, en trois rubriques :
+\begin{itemize}
+  \item \textbf{Camps et assertions} : la composition de la table et les votes de la séance ;
+  \item \textbf{Table} : QR code, ajout d'une personne, codes, historique, vote, source, questionnaire, fin du débat ;
+  \item \textbf{Personnel} : vos notes et votre propre questionnaire.
+\end{itemize}
+\end{minipage}
+
+\subsection{Camps}
+\noindent\begin{minipage}[t]{0.5\linewidth}\vspace{0pt}
+La \textbf{composition idéologique de la table} : les camps présents, combien de personnes chacun compte ici, ce qui le distingue et les assertions qui le représentent le mieux.
+
+En bas, les assertions \textbf{clivantes} et \textbf{consensuelles} à votre table, avec la répartition des votes (d'accord, pas d'accord, passer). Les points clivants sont souvent les plus féconds à mettre en discussion.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\linewidth}\vspace{0pt}\centering\includegraphics[width=0.75\linewidth]{captures/moderateur-camps.jpg}\end{minipage}
+
+\subsection{Assertions votées}
+\noindent\begin{minipage}[t]{0.5\linewidth}\vspace{0pt}
+Toutes les assertions de la séance et leurs votes, avec une étiquette (\emph{Fort consensus}, \emph{Consensus partiel}, \emph{Clivant}, \emph{Beaucoup de passes}). Deux onglets : \emph{Toute la séance} et \emph{Ma table}.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\linewidth}\vspace{0pt}\centering\includegraphics[width=0.7\linewidth]{captures/moderateur-assertions-votees.jpg}\end{minipage}
+
+\subsection{QR code de la table}
+\noindent\begin{minipage}[t]{0.6\linewidth}\vspace{0pt}
+Un QR code qui mène directement à votre table. Montrez-le à un participant qui n'a pas trouvé sa table ou qui a changé de téléphone.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\vspace{0pt}\centering\includegraphics[width=0.7\linewidth]{captures/moderateur-qr.jpg}\end{minipage}
+
+\subsection{Ajouter une personne sans téléphone}
+\noindent\begin{minipage}[t]{0.55\linewidth}\vspace{0pt}
+Pour quelqu'un qui n'a pas de téléphone : saisissez son prénom et son nom, \emph{Ajouter}. Elle apparaît parmi les présents et dans le tableau ; vous lui donnez et lui retirez la parole comme aux autres. L'appli affiche un \textbf{code de rappel} : notez-le pour elle, il lui permettra de se connecter plus tard depuis un appareil.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.4\linewidth}\vspace{0pt}\centering\includegraphics[width=0.9\linewidth]{captures/moderateur-ajout-personne.jpg}\end{minipage}
+
+\subsection{Code participant}
+\noindent\begin{minipage}[t]{0.55\linewidth}\vspace{0pt}
+Un participant a perdu son \textbf{code de rappel} (4 chiffres, qui sert à revenir depuis un autre appareil) ? La clé en face de son nom en génère un nouveau, après confirmation. Lisez-le-lui : l'ancien cesse aussitôt de fonctionner, et l'appli ne peut pas le retrouver.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.4\linewidth}\vspace{0pt}\centering\includegraphics[width=0.7\linewidth]{captures/moderateur-codes.jpg}\end{minipage}
+
+\subsection{Historique et correction d'un tour}
+\noindent\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{captures/moderateur-historique.jpg}\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{captures/moderateur-correction.jpg}\end{minipage}
+
+\textbf{Historique} liste tous les tours de parole de la table, du plus récent au plus ancien : qui, quand, depuis quelle file, combien de temps. \emph{Corriger} ouvre un tour pour en modifier le début, la fin ou l'orateur. C'est le recours quand on a oublié d'arrêter un tour, ou donné la parole à la mauvaise personne : les temps de parole et les statistiques sont recalculés. Laisser la fin vide garde le tour ouvert.
+
+\subsection{Proposer un vote}
+\noindent\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\centering\includegraphics[width=0.9\linewidth]{captures/moderateur-vote-encours.jpg}\par\medskip\includegraphics[width=0.9\linewidth]{captures/moderateur-vote-resultat.jpg}\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}
+Un vote rapide, à main levée numérique, pour la table seulement : une question et au moins deux options (\emph{+ Ajouter une option} pour plus). \bouton{Lancer le vote} l'affiche chez tous les participants de la table, qui se prononcent \emph{pour} ou \emph{contre} chaque option.
+
+Pendant le vote, le menu affiche \emph{Vote en cours} ; vous suivez les réponses, puis \bouton{Clôturer le vote}. Les votes sont \textbf{anonymes} : vous voyez les décomptes, jamais qui a voté quoi.
+
+Quand des participants ont noté des sujets dans la file « autre sujet », un bouton \emph{Proposer un vote sur tous les sujets de la file} remplit les options pour vous : utile pour choisir ensemble le prochain sujet.
+
+\emph{Voir l'historique des votes de cette table} retrouve les votes précédents.
+\end{minipage}
+
+\subsection{Montrer une source}
+\noindent\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}
+\textbf{Vous montrez une source} : \emph{Montrer une source}, choisissez \emph{Un lien} ou \emph{Une image}, donnez un titre, \bouton{Montrer à la table}. Elle s'affiche aussitôt en haut de l'écran de chaque participant.
+
+\textbf{Un participant propose une source} : elle ne s'affiche d'abord que chez vous, dans un encadré \emph{Une source à valider}, avec son lien complet. \emph{Montrer à la table} la publie ; \emph{Refuser} l'écarte sans que les autres la voient.
+
+Une source montrée reste en haut des écrans jusqu'à ce que vous la \emph{Retiriez} ; les précédentes restent consultables dans \emph{Sources déjà montrées}. Les images sont effacées à la clôture de la séance.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}\centering\includegraphics[width=0.8\linewidth]{captures/moderateur-source.jpg}\par\medskip
+\includegraphics[width=\linewidth]{captures/moderateur-source-demande.jpg}\par\medskip
+\includegraphics[width=\linewidth]{captures/moderateur-source-carte.jpg}\end{minipage}
+
+\subsection{Forcer le questionnaire}
+\emph{Forcer questionnaire} affiche le questionnaire de fin chez tous les participants de votre table, même si la séance n'est pas encore en post-vote : utile quand des participants doivent partir avant la fin. Le bouton devient \emph{Annuler forçage questionnaire}, pour revenir en arrière.
+
+\subsection{Terminer le débat de ma table}
+\noindent\begin{minipage}[t]{0.5\linewidth}\vspace{0pt}
+Votre table a fini avant les autres ? Ce bouton, après confirmation, fait quitter le débat à toute la table, vous compris. Chacun remplit le questionnaire, voit ses résultats et peut revoter ; les autres tables continuent. Voir § \ref{fin}.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\linewidth}\vspace{0pt}\centering\includegraphics[width=0.85\linewidth]{captures/moderateur-fin-confirmation.jpg}\end{minipage}
+
+\subsection{Mes notes et questionnaire post-débat}
+\noindent\begin{minipage}[t]{0.5\linewidth}\vspace{0pt}
+\textbf{Mes notes} : un bloc-notes privé (gras, italique, taille du texte), visible de vous seul et enregistré automatiquement.
+
+\textbf{Questionnaire post-débat} : votre propre questionnaire de fin, à remplir quand vous le souhaitez. Grisé une fois rempli.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\linewidth}\vspace{0pt}\centering\includegraphics[width=0.85\linewidth]{captures/moderateur-notes.jpg}\end{minipage}
+
+\section{La fin du débat}\label{fin}
+\subsection*{Quand l'organisateur clôt le débat}
+L'organisateur fait passer la séance en \emph{Post-vote} : votre écran affiche « La séance est terminée », avec \emph{Voir les résultats}. Le questionnaire de fin s'ouvre chez les participants encore connectés. Si vous aviez forcé le questionnaire, cet écran attend que le forçage expire, pour que vous puissiez encore l'annuler.
+
+\subsection*{Quand votre table finit avant les autres}
+\capture[0.7\linewidth]{moderateur-fin-debat.jpg}{Après « Terminer le débat de ma table ».}
+\emph{Voir les résultats} vous mène au questionnaire, puis à l'écran de résultats. Tant que la séance est en débat, cet écran vous propose de \textbf{rouvrir} le débat de votre table : toute la table pourra y revenir par \emph{Accéder à la table}.
+\capture[0.6\linewidth]{moderateur-rouvrir.jpg}{En tête de l'écran de résultats, réservé au modérateur de la table.}
+
+\newpage
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\section{Annexe · Le débat simple}
+Un \textbf{débat simple} est une séance réduite à une table modérée (l'organisateur peut en ajouter d'autres) : pas de vote, pas d'allocation, un questionnaire de fin.
+
+\noindent\begin{minipage}[t]{0.52\linewidth}\vspace{0pt}
+\textbf{Prendre la modération.} Ouvrez le lien de la séance. Saisissez votre prénom et votre nom, cochez \emph{Je suis le modérateur}, puis le Code Ecclesia, et \bouton{Rejoindre le débat}. L'appli vous donne l'animation d'une table qui n'a pas encore de modérateur ; si toutes en ont un, elle refuse.
+
+\textbf{Avant votre arrivée}, la table fonctionne sans modérateur : la parole revient automatiquement au premier de la file. Dès que vous la rejoignez, elle devient modérée et vous retrouvez la vue décrite dans ce guide.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.44\linewidth}\vspace{0pt}\centering\fcolorbox{sable}{white}{\includegraphics[width=0.9\linewidth]{captures/moderateur-debat-simple-entree.jpg}}\end{minipage}
+
+\textbf{Ce qui change dans la vue modérateur :}
+\begin{itemize}
+  \item Il n'y a pas de camps d'opinion : le bloc \emph{Temps de parole par camp} n'apparaît pas, et \emph{Camps} ou \emph{Assertions votées} n'ont rien à montrer.
+  \item \emph{Terminer le débat de ma table} existe aussi. La table passe directement à la fin : le bouton de l'écran de fin s'appelle \emph{Continuer} et mène au questionnaire, sans résultats ni revote.
+  \item À la fin de la séance, l'écran indique « La séance est terminée » dès la clôture par l'organisateur.
+\end{itemize}
+Tout le reste (files, chronos, pause, sujets, vote de table, sources, historique, codes) fonctionne à l'identique.
+
+\section{Annexe · La séance d'association}
+Une association peut organiser ses propres débats simples et sondages sur Ecclesia. Pour le modérateur :
+\begin{itemize}
+  \item On prend la modération avec le \textbf{mot de passe de l'association}, à la place du Code Ecclesia (même case, même formulaire).
+  \item L'emblème d'Ecclesia n'apparaît pas dans l'en-tête.
+  \item Les \textbf{Outils Modo} sont réduits à : QR code de la table, ajout d'une personne sans téléphone, code participant, historique, vote de table, source, notes. Pas de camps, pas de questionnaire (ni forçage, ni le vôtre), pas de \emph{Terminer le débat de ma table} : la fin du débat appartient à l'association, depuis son espace.
+  \item La fenêtre d'accueil du modérateur décrit cette liste réduite.
+\end{itemize}
+
+\section{Annexe · En cas de souci}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5cm}X@{}}
+\toprule
+\textbf{Situation} & \textbf{Que faire} \\
+\midrule
+Un participant ne voit pas un changement & L'écran de chacun se met à jour en une ou deux secondes, et au plus tard en cinq (connexion faible, navigateur intégré à Messenger). Attendez quelques secondes avant de refaire le geste. \\
+Vous avez fermé l'onglet & Rouvrez le lien de la séance, puis \emph{Accéder à la table}. Une pause en cours est conservée sur le même appareil. \\
+Un tour a duré trop longtemps (oubli) & \emph{Historique} → \emph{Corriger} : ajustez la fin du tour. \\
+La parole a été donnée à la mauvaise personne & \emph{Historique} → \emph{Corriger} : changez l'orateur du tour. \\
+Un participant a perdu son code & \emph{Code participant} : générez-en un nouveau et lisez-le-lui. \\
+Un participant n'a pas de téléphone & \emph{Ajouter une personne sans téléphone}. \\
+Un participant ne trouve pas la table & \emph{QR code de la table}, ou donnez-lui le code affiché dans l'en-tête. \\
+\bottomrule
+\end{tabularx}
+\end{document}
