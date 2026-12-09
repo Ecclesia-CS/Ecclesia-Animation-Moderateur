@@ -177,6 +177,10 @@ Front (révisé le 2026-10-23, 173b) : plus de panneau « Sujets à venir » ; l
 
 Vérifié : `tsc` propre ; au navigateur sur dev (ajout, doublon, en cours, vote, bandeau participant) ; le reste est dans `A_VERIFIER.md`.
 
+## Sauvegardes et vacances d'été (2026-12-09, hors numérotation)
+
+`.github/workflows/db-backup.yml` : rétention des sauvegardes 30 j → 90 j (maximum d'un dépôt public), et job `keepalive` qui réactive chaque jour par l'API `db-backup.yml` et `supabase-ping.yml`, pour que GitHub ne coupe pas les crons après 60 j sans activité (vacances ~90 j). Pas de commit automatique : il aurait redéployé la prod. **N'agit qu'une fois mergé sur `main`** (GitHub n'exécute les crons que depuis la branche par défaut). Rien à vérifier au navigateur ; suivi dans `A_VERIFIER.md` §4.
+
 ## Annexe A — Chantiers 1 à 25 : tâches lettrées
 
 > **Repris tel quel de `PROJECT_STATUS.md`, supprimé au chantier 78 (2026-09-07).** Contenu **déplacé, pas résumé**.

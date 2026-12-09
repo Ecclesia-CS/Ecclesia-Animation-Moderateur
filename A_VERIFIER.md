@@ -34,6 +34,7 @@ Sur une séance de test, avec la souris.
 ## 4. Temps et infrastructure
 
 - [ ] **Expiration réelle d'un compte d'association** (chantier 135) : un compte dont la date est dépassée ne peut plus se connecter (aujourd'hui vérifié seulement par la logique SQL).
+- [ ] **Crons pendant les vacances d'été** (2026-12-09, `.github/workflows/db-backup.yml`, job `keepalive`) : après merge sur `main`, vérifier qu'un run du job `keepalive` est vert (onglet Actions). Au retour de vacances, vérifier que les sauvegardes ont continué sans trou ; sinon, la réactivation par l'API ne remet pas le compteur de 60 j à zéro et il faudra un commit automatique à la place.
 - [ ] **Restauration de sauvegarde grandeur nature** (une fois) : projet Supabase gratuit temporaire, y restaurer un dump téléchargé et déchiffré en suivant la procédure de `.github/workflows/db-backup.yml`, comparer dans le Table Editor, supprimer le projet. À refaire si la structure de la base change beaucoup.
 
 ## 5. Sur prod, après merge `dev` → `main`
