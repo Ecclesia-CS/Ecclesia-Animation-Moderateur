@@ -1,0 +1,291 @@
+\documentclass[11pt]{article}
+\usepackage{ecclesia-guide}
+\usepackage{tikz,amssymb}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc,fit}
+\newtcolorbox{plusloin}[1][Pour aller plus loin]{colback=white,colframe=bleufonce!70,arc=2pt,boxrule=0.6pt,title=#1,fonttitle=\bfseries\small,fontupper=\small,breakable}
+\newtcolorbox{ecart}[1][Écart entre la spécification et le code]{colback=sable!35,colframe=sable!80!black,arc=2pt,boxrule=0.6pt,title=#1,coltitle=bleufonce,fonttitle=\bfseries\small,fontupper=\small,breakable}
+\tikzset{
+  etape/.style={draw=bleufonce,fill=creme,rounded corners=2pt,align=center,font=\small,minimum width=3.4cm,minimum height=1cm,inner sep=4pt},
+  choix/.style={draw=bleufonce,fill=bleuclair!30,diamond,aspect=2.2,align=center,font=\footnotesize,inner sep=1pt},
+  fleche/.style={-{Stealth[length=2.2mm]},thick,bleufonce},
+  campA/.style={circle,fill=bleufonce,minimum size=4.2mm,inner sep=0,text=white,font=\tiny\bfseries},
+  campB/.style={circle,fill=bleuclair,minimum size=4.2mm,inner sep=0,text=bleufonce,font=\tiny\bfseries},
+  campC/.style={circle,fill=alerte!75,minimum size=4.2mm,inner sep=0,text=white,font=\tiny\bfseries},
+  public/.style={circle,draw=gray,fill=white,minimum size=4.2mm,inner sep=0,font=\tiny},
+}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\begin{document}
+\entete{L'algorithme d'allocation}{Comment Ecclesia répartit les participants en tables de débat}{Pour l'organisateur curieux et pour le développeur qui reprend le code}
+
+\textbf{Comment lire ce document.} Le texte courant s'adresse à un organisateur : il dit \emph{ce que} fait l'algorithme et \emph{pourquoi}. Les encadrés \emph{Pour aller plus loin} donnent les détails utiles à un développeur (noms de fonctions, constantes, formules). Les encadrés sable signalent les endroits où la spécification d'origine (\code{docs/chantier-5-allocation-v2-spec.md}, juillet 2026) et le code actuel (\code{src/lib/allocation.ts}) divergent : \textbf{c'est toujours le code qui fait foi}. La note d'explication de juillet 2026 (« Comment Ecclesia répartit les participants entre les tables ») décrit cette spécification : ses principes tiennent toujours, mais ses cinq règles, ses tailles de table (5 à 10, jusqu'à 20) et son exemple (60 participants, 4 modérateurs) sont dépassés. Ce document la remplace.
+
+\tableofcontents
+
+\section{Où intervient l'algorithme}
+L'allocation a lieu dans la phase \textbf{Allocation} d'une séance complète, entre le vote présentiel et le débat. Rien n'est automatique : dans l'onglet \onglet{Tables}, le superadmin règle quelques paramètres, clique sur \bouton{Calculer}, regarde la proposition, puis \bouton{Appliquer} crée les tables et y assoit chacun. Il peut ensuite retoucher à la main par glisser-déposer ; les indicateurs de chaque table se recalculent alors en direct, sans relancer l'algorithme.
+
+\begin{center}
+\begin{minipage}[t]{0.47\linewidth}\centering\fcolorbox{sable}{white}{\includegraphics[width=0.95\linewidth]{captures/allocation-reglages.jpg}}\par{\small\itshape\color{gray}Les réglages, avant le calcul.}\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}\centering\fcolorbox{sable}{white}{\includegraphics[width=0.95\linewidth]{captures/allocation-proposition.jpg}}\par{\small\itshape\color{gray}La proposition, table par table.}\end{minipage}
+\end{center}
+
+Le calcul tourne \textbf{dans le navigateur du superadmin}, en moins d'une seconde pour 200 personnes. Rien n'est écrit en base avant « Appliquer ».
+
+\section{Les données d'entrée}
+\subsection*{Qui est réparti}
+Seuls les inscrits \textbf{présents dans la salle} (ceux qui ont confirmé leur présence au vote présentiel) sont répartis. Les votants à distance n'ont pas de table. Les retardataires arrivés après l'allocation rejoignent une table par son code, sans recalcul : on ne déplace pas des gens déjà installés et en train de discuter.
+
+\subsection*{Ce que l'on sait de chacun}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{bleufonce}\raggedright}p{3.6cm}X@{}}
+\toprule
+Style de participation & Question d'accueil à trois réponses. \emph{Actif} et \emph{intermédiaire} comptent comme \textbf{actifs} : ils débattent, forment les tables et entrent dans les règles. \emph{À l'écoute} compte comme \textbf{passif} : il est placé ensuite \textbf{en public}, autour d'une table animée. \\
+Déjà fait un débat Ecclesia & Oui = \textbf{ancien}, non = \textbf{nouveau}. \\
+Accord pour la transcription & Une seule personne qui refuse rend toute sa table non enregistrable. \\
+Camp d'opinion & Issu de l'analyse des votes (onglet \onglet{En direct}, « Analyser ») : chaque votant est rangé dans un camp. Qui n'a pas voté n'a pas de camp et reste \textbf{neutre}. Sans analyse terminée, la règle d'hétérogénéité est simplement désactivée. \\
+Modérateur & Statut posé à l'entrée (code Ecclesia) ou par le superadmin. Un modérateur qui anime \textbf{n'occupe pas de siège} : il ne compte ni dans la taille de la table ni dans son mélange d'opinions. \\
+Binômes et trios & Deux personnes qui se sont désignées \textbf{mutuellement} forment un lien ; les liens s'enchaînent en grappes de trois personnes au plus. Une grappe n'est jamais séparée volontairement. \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Les réglages du superadmin}
+\begin{itemize}
+  \item \textbf{Modérateurs retenus} : on peut décocher un modérateur absent ou qui préfère participer ; il redevient un participant ordinaire.
+  \item \textbf{Modérateurs annoncés en plus} : ceux qui arrivent sous peu. Ils augmentent la capacité de modération ; leur table sera à rattacher à la main à leur arrivée.
+  \item \textbf{Enregistreurs disponibles} : le nombre de tables enregistrables à viser (une par défaut). Plus il est élevé, plus l'algorithme découpe en petites tables.
+  \item \textbf{Interdire les tables sans modérateur} : ne retient que des répartitions où chaque table est animée, quitte à dégrader tout le reste.
+\end{itemize}
+
+\begin{ecart}[Écart : personne sans questionnaire d'accueil]
+La spécification et un commentaire de \code{allocation.ts} disent qu'une personne sans réponse d'accueil est comptée \emph{passive} « par prudence ». Ce n'est plus vrai depuis le chantier 72\_2 : la fonction SQL \code{get\_allocation\_inputs} la compte \textbf{active} par défaut (\code{COALESCE(…, true)}). En revanche, elle reste comptée \emph{non consentante} et \emph{nouvelle}, ce qui est bien le choix prudent pour ces deux critères.
+\end{ecart}
+
+\section{Vue d'ensemble}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm and 6mm]
+\node[etape] (a) {Lire les présents,\\leurs réponses, les camps};
+\node[etape,right=of a] (b) {Former les grappes\\(binômes, trios)};
+\node[etape,right=of b] (c) {Séparer actifs\\et public};
+\node[etape,below=9mm of c] (d) {Choisir combien de\\modérateurs animent ($k$)};
+\node[etape,left=of d] (e) {Pour chaque nombre de\\tables possible : chercher\\la meilleure répartition};
+\node[etape,left=of e] (f) {Garder la meilleure\\(ordre des règles)};
+\node[etape,below=9mm of f] (g) {Placer le public\\autour des tables animées};
+\node[etape,right=of g] (h) {Attribuer les tables\\aux modérateurs};
+\node[etape,right=of h,fill=bleuclair!40] (i) {Proposition +\\indicateurs + alertes};
+\draw[fleche] (a)--(b); \draw[fleche] (b)--(c); \draw[fleche] (c)--(d); \draw[fleche] (d)--(e); \draw[fleche] (e)--(f);
+\draw[fleche] (f)--(g); \draw[fleche] (g)--(h); \draw[fleche] (h)--(i);
+\draw[fleche,dashed] (f.north) .. controls +(0,6mm) and +(-1,6mm) .. node[above,font=\scriptsize]{$k$ incohérent : un de moins} (d.north west);
+\end{tikzpicture}
+\end{center}
+
+L'idée générale tient en trois phrases. (1) \textbf{Seuls les actifs forment les tables} : ce sont eux qui débattent. (2) Parmi toutes les découpes possibles, on garde celle qui respecte le mieux \textbf{quatre règles classées par importance}. (3) Les passifs viennent ensuite s'asseoir \textbf{en public}, répartis uniformément autour des tables animées.
+
+\section{Les contraintes de taille}
+Ce sont les seules contraintes \emph{dures} : tout le reste peut céder.
+\begin{itemize}
+  \item \textbf{10 actifs ou moins} : une table unique, aucune règle appliquée.
+  \item \textbf{Table animée} : de 5 à 14 actifs. Les tables animées sont remplies autant que possible et à parts égales entre elles.
+  \item \textbf{Table sans modérateur} : de 5 à 7 actifs seulement, parce qu'une table auto-gérée (le premier de la file prend la parole) ne fonctionne qu'en petit groupe.
+  \item \textbf{Limite physique} : 30 personnes par table, public compris. Au-delà, le public déborde vers les tables sans modérateur, puis, en dernier recours, la limite est dépassée avec une alerte plutôt que de bloquer.
+\end{itemize}
+
+\begin{ecart}[Écart : tailles et passifs (chantier 91)]
+La spécification prévoyait des tables de 5 à 10 \emph{personnes}, passifs compris, avec une tolérance jusqu'à 20, et une règle n\textsuperscript{o}\,1 « assez de gens qui parlent ». Depuis le chantier 91, les passifs ne comptent plus dans les tailles : ils sont en public. La règle « assez d'actifs » a disparu (une table n'a plus que des actifs), les tailles s'expriment en actifs (5 à 14 animée, 5 à 7 sans modérateur) et la limite physique de 30 a été ajoutée. Les quatre règles restantes ont été renumérotées de 1 à 4.
+\end{ecart}
+
+\section{Les quatre règles et leur ordre}
+\subsection{Les règles}
+Toutes portent sur les \textbf{actifs} de chaque table (le public ne compte que pour le consentement).
+\begin{enumerate}
+  \item \textbf{Au moins une table enregistrable.} Une table est enregistrable si \emph{personne} n'y refuse la transcription (public compris) \emph{et} si elle n'est pas homogène (au moins deux camps représentés). On vise autant de tables propres que d'enregistreurs disponibles, une par défaut ; au-delà, c'est un bonus sans valeur.
+  \item \textbf{Hétérogénéité des opinions.} Le camp majoritaire ne dépasse pas \textbf{70\,\%} des actifs de la table, \emph{et} le deuxième camp compte \textbf{au moins 2 personnes}. Ce « deux » est essentiel : une seule voix dissidente face à neuf ne parle pas. D'où un choix contre-intuitif : quand les opinions minoritaires sont rares, l'algorithme ne les étale pas à raison d'une par table (on obtiendrait des tables où le désaccord existe sur le papier mais reste muet) ; il les \textbf{concentre} là où elles peuvent peser, quitte à laisser d'autres tables homogènes. Une fois le seuil tenu partout, il cherche à ce que la table la moins mélangée le soit le plus possible, mais seulement jusqu'au seuil de 70\,\% (voir encadré).
+  \item \textbf{Assez d'anciens.} Au moins $\lceil 2/5 \times \text{actifs}\rceil$ anciens par table (4 pour 10 actifs, 6 pour 14), et au moins 3 à une table sans modérateur, qui n'a qu'eux pour tenir le déroulé.
+  \item \textbf{Les nouveaux auprès d'un modérateur.} Parmi ce qui reste libre, placer le plus de nouveaux possible à des tables animées.
+\end{enumerate}
+S'y ajoute une règle qui n'est pas dans le classement parce qu'elle est appliquée \emph{par construction} : \textbf{une grappe (binôme, trio) reste à la même table}. Les membres d'une grappe ne sont jamais déplacés un par un, seulement ensemble.
+
+\subsection{L'ordre lexicographique}
+Les règles sont départagées comme les mots dans un dictionnaire : on compare deux répartitions sur la règle 1 ; si elles sont à égalité, sur la règle 2 ; et ainsi de suite. Conséquence : \textbf{on n'améliore jamais une règle en en abîmant une plus importante}. Une table de plus avec des anciens ne vaudra jamais une table enregistrable de moins.
+
+\subsection{Dégrader une règle}
+Une règle n'est pas une condition de réussite. Quand la salle ne permet pas de la respecter partout (40\,\% d'anciens requis mais seulement 25\,\% dans la salle, un seul camp d'opinion, tout le monde refuse la transcription…), l'algorithme \textbf{fait au mieux} : il réduit le manque autant qu'il peut, puis passe à la règle suivante. On dit que la règle est \emph{dégradée}. Comme l'ordre est fixé, ce sont les règles les moins importantes qui cèdent en premier : la 4, puis la 3, puis la 2, puis la 1. La proposition affiche alors, table par table, quel seuil n'est pas tenu, et une alerte résume la cause (« 25\,\% d'anciens parmi les actifs (< 40\,\%) : la règle 3 sera partiellement dégradée »).
+
+\begin{plusloin}
+Chaque répartition reçoit un \textbf{vecteur de score} (\code{evaluate}), comparé composante par composante, le plus grand l'emportant :
+\[
+\begin{array}{@{}l@{\;}l@{}}
+\text{règle 1 :} & \min(\text{propres},\,\text{objectif})\\
+\text{règle 2 :} & -\text{échecs}_2/T,\;\; \min(\text{hétéro}_{\min},\,0{,}3)\\
+\text{règle 3 :} & -\text{manque}_3,\;\; -\text{échecs}_3,\;\; \min(\text{marge}_{\min},\,0)\\
+\text{règle 4 :} & \text{nouveaux à une table animée}
+\end{array}
+\]
+\begin{itemize}
+  \item \emph{hétéro} d'une table = $1 - $ part du camp majoritaire, calculé sur les actifs qui ont un camp. Le plafond à $0{,}3$ (= $1-70\,\%$, chantier 91) empêche de préférer des tables de 5 « 2/2/1 » très mélangées à de grosses tables déjà viables, au prix des anciens. Mesuré avant correction : 120 participants donnaient 11 tables dont 5 sans modérateur.
+  \item \emph{manque}$_3$ = somme, sur les tables, des anciens manquants (en personnes). C'est la métrique « absolue » du chantier 29, invariante au découpage : l'ancien taux d'échec $-\text{échecs}/T$ poussait à émietter la salle dès que la règle était insatisfaisable. La règle 2 garde, elle, un taux $-\text{échecs}_2/T$.
+  \item En cas d'égalité parfaite du vecteur, un terme de \emph{plateau} (somme pondérée des manques, $10^4 \cdot$ règle 1 $+ 10^2 \cdot$ règle 2 $+$ règle 3) sert de pente à la recherche ; il ne peut jamais faire préférer un score inférieur.
+  \item Constantes : \code{MAJORITY\_SHARE\_CAP = 0.70}, \code{MIN\_SECOND\_CAMP = 2}, \code{UNMODERATED\_VETERAN\_FLOOR = 3}, \code{TABLE\_MAX\_ACTIVE = 14}, \code{UNMODERATED\_TABLE\_MAX = 7}, \code{TABLE\_TOTAL\_MAX = 30}, \code{SINGLE\_TABLE\_MAX = 10}.
+\end{itemize}
+\end{plusloin}
+
+\begin{ecart}[Écart : ordre et mesure des règles]
+La spécification posait, pour chaque règle, « nombre de tables conformes, puis marge minimale ». Le code mesure la règle des anciens d'abord en \emph{personnes manquantes} (chantier 29), plafonne le maximin d'hétérogénéité (chantier 91), et ajoute le plancher de 3 anciens sans modérateur, absent de la spécification. Le commentaire du chantier 92 appelle « règle 1 » l'appairage : dans le code, ce n'est pas une composante du score mais une contrainte de construction (les grappes ne bougent qu'en bloc), qui peut toutefois céder si aucun échange ne permet de la tenir.
+\end{ecart}
+
+\section{Combien de tables, et qui anime}
+\subsection{Le nombre de tables}
+Le superadmin ne fixe ni le nombre ni la taille des tables : l'algorithme essaie \textbf{tous les nombres de tables possibles} compte tenu des tailles admises, construit pour chacun une forme (les $k$ premières tables animées et remplies également, le reliquat en tables de 5 à 7 sans modérateur), cherche la meilleure répartition des personnes dans chaque forme, et garde la meilleure selon les règles. \textbf{À égalité parfaite sur les règles seulement}, il préfère, dans l'ordre : toutes les tables animées ; puis des tables sans modérateur les plus petites possible ; puis le moins de tables.
+
+\subsection{Les modérateurs qui animent : l'énumération}
+Le problème est circulaire. Un modérateur sans table à animer s'assoit comme participant ; mais en s'asseyant il ajoute un actif, ce qui peut changer le nombre de tables, donc le nombre de modérateurs utiles\dots{} Chercher un point d'équilibre en boucle ne converge pas (sur 30 participants et 4 modérateurs, cette approche transformait 3 tables de 10 en 6 tables). L'algorithme procède donc par \textbf{énumération} : il fait l'hypothèse que les $k$ premiers modérateurs animent (en partant de tous), et vérifie le critère de cohérence
+\[ k \le T \quad\text{(au moins autant de tables que d'animateurs).} \]
+Si la meilleure répartition compte moins de $k$ tables, l'hypothèse est incohérente : un modérateur de plus s'assoit, et on recommence avec $k-1$, \textbf{un cran à la fois}. $k=0$ est toujours cohérent.
+
+\begin{center}
+\begin{tikzpicture}[node distance=4mm and 9mm]
+\node[etape,minimum width=2.6cm] (k) {$k$ = nb de\\modérateurs};
+\node[etape,right=of k,minimum width=3.6cm] (s) {Meilleure répartition\\avec $k$ animateurs\\et $M-k$ assis};
+\node[choix,right=of s] (t) {$T \ge k$ ?};
+\node[etape,right=of t,fill=bleuclair!40,minimum width=2.4cm] (ok) {Retenue};
+\node[etape,below=8mm of s,minimum width=3.6cm] (m) {$k \leftarrow k-1$ :\\un modérateur\\de plus s'assoit};
+\draw[fleche] (k)--(s); \draw[fleche] (s)--(t); \draw[fleche] (t)--node[above,font=\scriptsize]{oui}(ok);
+\draw[fleche] (t)|-node[pos=0.25,right,font=\scriptsize]{non}(m); \draw[fleche] (m)--(s);
+\end{tikzpicture}
+\end{center}
+
+Les modérateurs sont considérés dans l'ordre de leur inscription : les premiers inscrits animent, les derniers sont ceux qui s'assoient.
+
+\subsection{Le modérateur en surplus (ou de réserve)}
+Un modérateur sans table à animer devient un \textbf{participant actif} de sa table : il compte dans sa taille, dans ses seuils d'anciens et dans son mélange de camps, avec ses propres réponses d'accueil. Il a la vue participant. Une alerte le signale au superadmin, qui peut le décocher s'il ne vient pas. C'est voulu : pour une vingtaine de personnes, Jules préfère \textbf{deux tables de 10 et un modérateur de réserve} à trois tables de 7 (décision du 9 octobre 2026).
+
+\subsection{Chantier 164 : ne pas laisser une table sans animateur}
+L'énumération seule avait un angle mort. Avec 14 actifs et 2 modérateurs, « une table de 14 » et « deux tables de 7 » sont à égalité sur les règles ; la préférence « moins de tables » choisit la première, la cohérence fait alors asseoir un modérateur\dots{} et l'algorithme ne revenait jamais en arrière. Résultat observé sur la séance du 8 octobre 2026 : une table sans animateur \emph{pendant qu'un modérateur était assis} en participant, et, avec l'option « interdire les tables sans modérateur », une table unique de 14.
+
+Correctif : \textbf{seulement dans ce cas} (une table sans animateur, ou repli sur une table unique, alors qu'un modérateur est assis), l'algorithme \textbf{retente avec plus de modérateurs animants}, en exigeant au moins autant de tables qu'eux. Il garde ce nouveau résultat s'il n'est pas pire sur les règles 1 à 3 (la règle 4 ne bloque pas) ; face à un repli sur table unique, tout résultat valide l'emporte. Hors de ce cas, la sortie est strictement inchangée. Les 14 actifs donnent désormais deux tables de 7, chacune animée.
+
+\begin{plusloin}
+Dans \code{runAllocation} : \code{solveWith(k, minTablesFloor)} appelle \code{solveFor} sur les actifs plus les profils des modérateurs assis (\code{seatProfile}, forcé \code{is\_active: true}), avec une capacité \code{k + extras}. La boucle descend \code{while (k > 0 \&\& T < k) k--}. Le chantier 164 ajoute \code{bareTableWhileSeated} puis essaie \code{kk = M \dots k+1} avec \code{minTablesFloor = kk}, en ignorant les \code{kk} où \code{actifs + (M-kk) < kk·5} ; acceptation via \code{compareRulesOneToThree} (le score sans sa dernière composante). La borne haute du nombre de tables (\code{maxTableCount}) est exacte : avec l'option « interdire », elle vaut \code{min(capacité, floor(n/5))}. Les règles « ne jamais faire » de \code{CLAUDE.md} rappellent qu'il ne faut \textbf{ni} itérer vers un point fixe, \textbf{ni} compter un modérateur qui anime comme un siège.
+\end{plusloin}
+
+\section{Mélanger les camps et tenir les seuils}
+Pour une forme donnée (par exemple deux tables animées de 10), l'algorithme cherche qui va où par \textbf{recherche locale} :
+\begin{enumerate}
+  \item \textbf{Une première répartition.} Soit en « serpentin » : on trie les actifs par camp, puis ancien, puis consentement, et on les distribue table 1, 2, 3, 3, 2, 1\dots{}, ce qui mélange déjà les camps. Soit par \textbf{quotas} : on donne d'abord à chaque table exactement les anciens qu'il lui faut, en piochant à chaque fois dans le camp le moins représenté à cette table et en regroupant les non-consentants (concentrer les refus libère des tables propres).
+  \item \textbf{Les grappes sont regroupées} sur une même table, par échange avec des personnes seules.
+  \item \textbf{Des échanges deux à deux.} On essaie d'échanger deux personnes de tables différentes ; si le score s'améliore, on garde, sinon on annule. On commence par les échanges ciblés : un ancien d'une table en excédent contre un nouveau d'une table en manque, \emph{du même camp} si possible, pour ne pas abîmer l'hétérogénéité. Les grappes, elles, s'échangent en bloc.
+  \item On recommence tant qu'un échange améliore quelque chose (12 passes au plus), et on refait le tout depuis six points de départ différents.
+\end{enumerate}
+
+\textbf{Le public} est placé ensuite, sans toucher aux actifs : chaque passif va à la table animée qui a le moins de public, dans la limite de 30 personnes. Les non-consentants sont placés en premier, de préférence à une table déjà non enregistrable : la table propre visée ne reçoit un refus qu'en tout dernier recours. Un passif qui a un binôme suit sa grappe.
+
+\textbf{Les modérateurs qui animent} sont enfin attribués aux tables animées. Un modérateur qui a un binôme choisit la table où se trouve son binôme ; si celui-ci est ailleurs, il est ramené par un échange qui préserve la taille des tables.
+
+\begin{plusloin}
+Recherche par « première amélioration » (\code{localSearch}, \code{trySwap}, \code{repairVeterans}, \code{moveBlocks}). Stratégie de production \code{STRATEGY\_ABSOLUTE\_STRONG} (chantier 29) : six démarrages par forme (0 = serpentin trié, 1 = \code{quotaAssignment}, 2 à 5 = mélanges à graine fixe), budget global de 400\,000 évaluations réparti équitablement entre formes (\code{'fair'}), élagage des formes dont l'optimum théorique (\code{shapeBound}) est déjà battu. Les échanges entre deux personnes identiques sur les trois attributs sont sautés. Placement du public : \code{placeAudience} ; attribution des tables aux modérateurs : glouton stable du chantier 123.
+\end{plusloin}
+
+\section{Reproductible, et jamais en échec}
+\subsection*{Même entrée, même sortie}
+Relancer le calcul sur les mêmes données donne \textbf{exactement la même répartition}. Sinon, l'organisateur s'inquiéterait à juste titre de voir les tables changer entre deux clics. Les mélanges utilisés comme points de départ ne sont pas du vrai hasard : ils viennent d'un générateur pseudo-aléatoire (\emph{mulberry32}) partant d'une graine fixe (\code{20260725}). Le budget de calcul est compté en nombre d'essais, pas en secondes : un ordinateur lent obtient le même résultat qu'un rapide. Le public est trié par identifiant, il ne dépend donc pas de l'ordre d'arrivée.
+
+\subsection*{Jamais d'exception}
+Le jour de la séance, rien ne doit empêcher de passer au débat. L'algorithme \textbf{ne lève jamais d'erreur} à cause des données : aucune analyse des camps, aucun modérateur, aucun ancien, pas assez de monde pour la moindre découpe valide\dots{} Dans le pire des cas, il propose une \textbf{table unique} et explique pourquoi dans les alertes. Les seules erreurs admises sont un mot de passe invalide et une liste vide, au moment d'enregistrer.
+
+\begin{attention}[Règle de code]
+\code{Math.random()} est interdit dans \code{allocation.ts}, et il ne faut ajouter aucune garde bloquante dans \code{runAllocation} ni dans \code{apply\_allocation} (\code{CLAUDE.md}, « Ne jamais faire »).
+\end{attention}
+
+\section{Exemple déroulé : 24 présents, 4 modérateurs, 3 camps}
+\subsection*{La salle}
+\begin{itemize}
+  \item \textbf{24 participants} présents, plus \textbf{4 modérateurs} (M1 à M4, tous anciens et consentants, inscrits dans cet ordre).
+  \item \textbf{18 actifs} (dont des intermédiaires) et \textbf{6 à l'écoute}, qui iront en public.
+  \item Trois camps parmi les actifs : \textbf{A} 8 personnes, \textbf{B} 6, \textbf{C} 4.
+  \item \textbf{8 anciens} parmi les actifs (3 en A, 3 en B, 2 en C), soit 44\,\%.
+  \item \textbf{3 refus de transcription} : deux actifs (un en A, un en B) et un passif.
+  \item \textbf{Un binôme} : un actif du camp A et un du camp B se sont choisis.
+  \item Réglages par défaut : un enregistreur, option « interdire » décochée.
+\end{itemize}
+
+\subsection*{Étape 1 : combien de modérateurs animent ?}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}c c X c@{}}
+\toprule
+$k$ & Actifs & Formes essayées et verdict & $T \ge k$ ? \\
+\midrule
+4 & 18 & \emph{9/9} ou \emph{6/6/6}. Trois tables de 6 demandent $3\times3 = 9$ anciens, il n'y en a que 8 : la règle 3 tranche pour \textbf{2 tables}. & non \\
+3 & 19 & M4 s'assoit (ancien). \emph{10/9} et \emph{7/6/6} sont à égalité sur les quatre règles : la préférence « moins de tables » retient \textbf{2 tables}. & non \\
+2 & 20 & M3 s'assoit aussi. \emph{10/10} (toutes animées), \emph{8/7/5} (une table sans modérateur) ou \emph{5/5/5/5}. Avec une table sans modérateur, 5 nouveaux de moins sont auprès d'un modérateur : la règle 4 retient \textbf{10/10}. & \textbf{oui} \\
+\bottomrule
+\end{tabularx}
+
+Aucune table n'est sans animateur : le correctif du chantier 164 ne s'applique pas. C'est le cas « deux tables de 10 et des modérateurs de réserve » voulu par Jules. Ici, deux modérateurs se retrouvent participants ; s'ils préfèrent ne pas débattre, le superadmin les décoche et relance.
+
+\subsection*{Étape 2 : le résultat}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \cx/\nom/\mod in {0/Table 1/M1, 8/Table 2/M2} {
+  \draw[fill=creme,draw=sable!80!black] (\cx,0) circle (1.75);
+  \node[font=\small\bfseries,text=bleufonce] at (\cx,0.25) {\nom};
+  \node[font=\scriptsize] at (\cx,-0.2) {anime : \mod};
+}
+% Table 1 : camps A A A M4(A) | B B B | C C C ; 3 public
+\foreach \i/\st/\lab in {0/campA/,1/campA/,2/campA/,3/campA/M4,4/campB/,5/campB/,6/campB/,7/campC/,8/campC/,9/campC/} {
+  \node[\st] at ({0+1.25*cos(90-36*\i)},{1.25*sin(90-36*\i)}) {\lab};
+}
+\foreach \i in {0,1,2} { \node[public] at ({0+2.3*cos(200+30*\i)},{2.3*sin(200+30*\i)}) {}; }
+% Table 2 : A×5 | B×3 | C M3(C)
+\foreach \i/\st/\lab in {0/campA/,1/campA/,2/campA/b,3/campA/,4/campA/,5/campB/b,6/campB/,7/campB/,8/campC/,9/campC/M3} {
+  \node[\st] at ({8+1.25*cos(90-36*\i)},{1.25*sin(90-36*\i)}) {\lab};
+}
+\foreach \i in {0,1,2} { \node[public] at ({8+2.3*cos(200+30*\i)},{2.3*sin(200+30*\i)}) {}; }
+\draw[thick,alerte] ({8+1.25*cos(90-72)},{1.25*sin(90-72)}) -- ({8+1.25*cos(90-180)},{1.25*sin(90-180)});
+% légende
+\begin{scope}[shift={(1.2,-3.1)}]
+\node[campA] at (0,0) {}; \node[right,font=\scriptsize] at (0.2,0) {camp A};
+\node[campB] at (1.8,0) {}; \node[right,font=\scriptsize] at (2.0,0) {camp B};
+\node[campC] at (3.6,0) {}; \node[right,font=\scriptsize] at (3.8,0) {camp C};
+\node[public] at (5.4,0) {}; \node[right,font=\scriptsize] at (5.6,0) {public (passif)};
+\node[campA] at (8.0,0) {b}; \node[right,font=\scriptsize] at (8.2,0) {binôme};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{tabularx}{\linewidth}{@{}l X X@{}}
+\toprule
+ & \textbf{Table 1} (M1 anime) & \textbf{Table 2} (M2 anime) \\
+\midrule
+Actifs & 10, dont M4 assis & 10, dont M3 assis \\
+Public & 3 passifs & 3 passifs \\
+Camps (A/B/C) & 4/3/3 : majoritaire 40\,\% $\checkmark$ & 5/3/2 : majoritaire 50\,\%, 2\textsuperscript{e} camp 3 $\checkmark$ \\
+Anciens & 4 pour 4 requis $\checkmark$ & 6 pour 4 requis $\checkmark$ \\
+Refus de transcription & 3 (2 actifs, 1 passif) : non enregistrable & 0 : \textbf{enregistrable} $\checkmark$ \\
+Binôme & & réuni $\checkmark$ \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Lecture.} Les trois refus de transcription ont été \textbf{concentrés} à la table 1, ce qui garde la table 2 propre (règle 1). Les deux tables dépassent largement le seuil d'hétérogénéité (règle 2). Les anciens sont juste suffisants à la table 1, en excédent à la table 2 (règle 3). Tous les nouveaux sont à une table animée (règle 4). Une seule alerte s'affiche : les deux modérateurs assis.
+
+\begin{plusloin}
+Résultat obtenu en exécutant le vrai \code{runAllocation} (graine par défaut) sur cette population ; vecteur de score retenu : \code{[1, 0, 0.3, 0, 0, 0, 10]} : une table propre sur une visée, aucune table non viable, maximin d'hétérogénéité au plafond, aucun ancien manquant, 10 nouveaux à une table animée. À $k = 2$, la forme \emph{8/7/5} obtient le même vecteur sauf la dernière composante (8), et \emph{5/5/5/5} obtient 6.
+\end{plusloin}
+
+\section{Récapitulatif des écarts avec la spécification}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright}p{4.2cm}X@{}}
+\toprule
+Spécification (juillet 2026) & Code actuel \\
+\midrule
+5 règles, dont « assez d'actifs » en premier & 4 règles ; les passifs sont en public (chantier 91) \\
+Tables de 5 à 10 personnes, jusqu'à 20 & 5 à 14 actifs (animée), 5 à 7 (sans modérateur), 30 personnes public compris \\
+Sans onboarding : passif & Actif par défaut (chantier 72\_2), nouveau et non consentant \\
+« Actif » = style actif & Actif ou intermédiaire (chantier 151) \\
+Le modérateur n'est jamais assis & Le modérateur en surplus est assis comme actif (chantier 25b) \\
+Préférer $T \le$ nb de modérateurs & Toutes animées, puis petites tables sans modérateur, puis moins de tables \\
+Anciens : tables conformes puis marge & Personnes manquantes, puis échecs, puis marge (chantier 29) ; plancher 3 sans modérateur \\
+Maximin d'hétérogénéité libre & Plafonné au seuil de 70\,\% (chantier 91) \\
+Pas d'appairage & Grappes de 3 au plus, déplacées en bloc (chantiers 92, 123, 165) \\
+--- & Option « interdire les tables sans modérateur » (chantier 98) ; retentative du chantier 164 \\
+\bottomrule
+\end{tabularx}
+
+\end{document}

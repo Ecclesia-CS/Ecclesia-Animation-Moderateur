@@ -5,6 +5,7 @@
 | `superadmin-court.pdf` | Superadmin : la séance complète, l'essentiel (4 pages) |
 | `superadmin-long.pdf` | Superadmin : toutes les options, annexes débat simple, sondage, associations, codes |
 | `rapport-codeurs.pdf` | Développeur qui reprend le projet : briques (GitHub, Supabase, Vercel), dev/prod, méthode de travail par Claude |
+| `algorithme-allocation.pdf` | Organisateur et développeur : comment l'allocation répartit les présents en tables (règles, modérateurs, exemple déroulé). Remplace la note d'explication de juillet 2026, périmée |
 
 À venir (autres sessions) : guide modérateur, guide participant. Ils réutilisent `ecclesia-guide.sty` (charte, encadrés `astuce`/`attention`, `\capture`, `\etape`, `\bouton`, `\onglet`).
 
