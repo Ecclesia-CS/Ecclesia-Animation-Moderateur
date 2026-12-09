@@ -58,4 +58,12 @@
 \pretocmd{\section}{\needspace{10\baselineskip}}{}{}
 \pretocmd{\subsection}{\needspace{7\baselineskip}}{}{}
 \setcounter{tocdepth}{1}
+% Ajout (guide participant) : capture d'écran de téléphone, à aligner par deux ou trois.
+% \telephone[largeur]{fichier}{légende}
+\newcommand{\telephone}[3][0.31\linewidth]{%
+  \begin{minipage}[t]{#1}\centering
+  \IfFileExists{captures/#2}{\fcolorbox{sable}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax]{captures/#2}}}%
+    {\fcolorbox{alerte}{white}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\vspace{2cm}\color{alerte}Capture manquante : #2\vspace{2cm}}}}\par\smallskip
+  {\footnotesize\itshape\color{gray}#3}
+  \end{minipage}}
 \endinput
