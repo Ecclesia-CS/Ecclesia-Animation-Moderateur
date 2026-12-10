@@ -1,0 +1,252 @@
+\documentclass[11pt]{article}
+\usepackage{ecclesia-guide}
+\begin{document}
+\entete{Guide superadmin · version longue}{Toutes les options, phase par phase, et les autres formats de séance}{Pour l'organisateur qui veut tout maîtriser}
+
+\textbf{Comment lire ce guide.} Le fil conducteur est une \textbf{séance complète}, suivie de bout en bout sur un exemple réel (« Faut-il interdire la voiture en centre-ville ? », 24 participants, 4 modérateurs). Les annexes décrivent ce qui change pour un \textbf{débat simple}, un \textbf{sondage} et une \textbf{association}. La version courte suffit pour mener une séance ; celle-ci sert à comprendre chaque réglage.
+
+\tableofcontents
+\newpage
+
+\section{Accès et liste des séances}
+L'espace superadmin s'ouvre à l'adresse \url{https://ecclesia-cs.github.io/Ecclesia-Animation-Moderateur/#superadmin}, avec le \textbf{mot de passe superadmin}. Il reste ouvert tant que l'onglet du navigateur l'est.
+
+\capture[0.7\linewidth]{connexion-liste.jpg}{La liste des séances, les plus récentes en haut.}
+
+Chaque séance y a sa carte, qui donne :
+\begin{itemize}
+  \item son \textbf{type} et sa date, son titre et sa \textbf{phase} actuelle (pastille) ;
+  \item son \textbf{code} (six caractères) : c'est lui qui figure dans le lien et le QR code ;
+  \item le nombre de tables et d'inscrits, avec \emph{Voir les tables} pour un aperçu rapide ;
+  \item l'interrupteur \textbf{Visible sur l'accueil}. Activé, la séance apparaît dans « Séances en cours » sur la page d'accueil publique. Masquée, elle reste joignable par son lien et son QR code ;
+  \item \textbf{Fermer}, qui fait passer directement la séance en phase « Clôturée », et la \textbf{corbeille}, qui supprime définitivement une séance jamais ouverte (Phase 0). Les tables rattachées sont détachées, pas supprimées.
+\end{itemize}
+En haut de la liste, deux volets repliables : \textbf{Associations} (voir annexe C) et \textbf{Thèmes de toutes les séances}, qui agrège les réponses au questionnaire de fin de toutes les séances.
+
+\section{Créer une séance}
+\bouton{+ Nouvelle séance} ouvre la fenêtre de création.
+
+\begin{center}
+\begin{minipage}[t]{0.31\linewidth}\centering\includegraphics[width=\linewidth]{captures/creation-complete.jpg}\par{\small\itshape\color{gray}Séance complète}\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}\centering\includegraphics[width=\linewidth]{captures/creation-debat.jpg}\par{\small\itshape\color{gray}Débat simple}\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}\centering\includegraphics[width=\linewidth]{captures/creation-sondage.jpg}\par{\small\itshape\color{gray}Sondage}\end{minipage}
+\end{center}
+
+\renewcommand{\arraystretch}{1.3}
+\begin{xltabular}{\linewidth}{@{}>{\bfseries\color{bleufonce}\raggedright}p{3.4cm}X@{}}
+\toprule
+Type de séance & \emph{Séance complète} (vote, allocation, débat, résultats), \emph{Débat simple} (une table modérée, sans vote) ou \emph{Sondage} (vote à distance, sans débat). \textbf{Définitif} : il ne se change plus après la création. \\
+Mode du sondage & Sondage seulement : \emph{Camps d'opinion} (d'accord / pas d'accord / passer, puis camps) ou \emph{Consentement} (d'accord / pas d'accord par option, décomptes seuls). Définitif lui aussi. \\
+Titre & Obligatoire. Il s'affiche partout, chez les participants comme ici. \\
+Description, date & Facultatives. La date sert au tri et à l'affichage ; elle ne déclenche rien. \\
+Fiche info et résumé & Un lien (vers un PDF, par exemple) que les participants pourront ouvrir. Le \emph{document de sources collaboratives}, lui, existe d'office pour chaque séance. \\
+Modération des assertions & \emph{Fermée} : chaque proposition des participants attend votre validation. \emph{Ouverte} : elle est publiée tout de suite. \emph{Gérée par IA} : Gemini trie les propositions à intervalle régulier (voir § \ref{ia}). Modifiable plus tard. \\
+Onboarding & Trois questions d'accueil posées avant le vote présentiel : style de participation (écoute, intermédiaire, actif), expérience d'Ecclesia, accord pour la transcription. Elles servent à l'allocation. Modifiable plus tard. \\
+Visible sur l'accueil & Comme l'interrupteur de la carte. \\
+\bottomrule
+\end{xltabular}
+
+\section{Anatomie d'une séance}
+Un clic sur le titre ouvre la séance. L'en-tête rappelle la phase, le titre, le \textbf{code} et la date.
+
+\capture[0.75\linewidth]{barre-phases.jpg}{La barre des phases (ici en Vote présentiel), puis les quatre onglets.}
+
+\subsection*{La barre des phases}
+Les phases franchies sont cochées. Deux boutons : \bouton{Passer en …} (phase suivante) et \emph{Revenir en …} (phase précédente). Chaque changement demande une confirmation, car il modifie \textbf{immédiatement} l'écran de tous les participants.
+
+\capture[0.4\linewidth]{confirmation-phase.jpg}{La confirmation avant chaque changement de phase.}
+
+\subsection*{Les quatre onglets}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{2.6cm}X@{}}
+\onglet{En direct} & Le pilotage du vote : statistiques, assertions, modération IA, analyse des camps, synthèse des votes. \\
+\onglet{Tables} & Les inscrits, l'allocation et les tables. \\
+\onglet{Préparation} & Le lien et le QR code, le titre, les réglages, la documentation. \\
+\onglet{Analyse} & Les résultats et les actions d'après séance. \\
+\end{tabularx}
+
+\section{Phase 0 · Préparer}
+\subsection{Onglet Préparation}
+\capture[0.7\linewidth]{preparation.jpg}{L'onglet Préparation.}
+\begin{itemize}
+  \item \textbf{Lien de partage} et \textbf{QR code} : c'est par eux que les participants entrent. Le lien \texttt{\#session/<code>} les oriente automatiquement vers le bon écran, quelle que soit la phase.
+  \item \textbf{Titre et description} : modifiables à tout moment (\emph{Modifier}).
+  \item \textbf{Réglages} :
+  \begin{itemize}
+    \item \emph{Visible sur l'accueil} et \emph{Onboarding activé}, comme à la création ;
+    \item \emph{Propositions ouvertes} : coupé, les participants ne peuvent plus proposer d'assertions, et l'appli cesse de leur en parler ; seule l'administration en ajoute ;
+    \item \emph{Voter sur toutes les options avant de proposer} : un participant ne peut proposer qu'après avoir voté sur tout ce qui existe déjà ;
+    \item \emph{Max. de propositions par personne} : vide signifie « illimité ». Celui qui a déjà atteint le plafond garde ses propositions, mais n'en ajoute plus.
+  \end{itemize}
+  \item \textbf{Documentation} : la fiche info (lien) et le \emph{document de sources collaboratives}, que tous les participants peuvent enrichir.
+\end{itemize}
+\begin{minipage}[t]{0.38\linewidth}\vspace{0pt}\centering\includegraphics[width=0.9\linewidth]{captures/qr-code.jpg}\end{minipage}\hfill
+\begin{minipage}[t]{0.58\linewidth}\vspace{0pt}
+Le QR code s'affiche en grand, pour être projeté ou montré sur un téléphone. On peut aussi \emph{Copier} le lien pour l'envoyer par message.
+\end{minipage}
+
+\subsection{Les assertions}
+Les \textbf{assertions} sont les affirmations sur lesquelles chacun vote \emph{D'accord}, \emph{Pas d'accord} ou \emph{Passer}. Elles se gèrent dans \onglet{En direct}.
+
+\capture[0.7\linewidth]{ajout-assertions.jpg}{Ajout par l'administration : Entrée valide chaque assertion.}
+\begin{itemize}
+  \item \textbf{+ Ajouter des assertions (animateur)} : une à une (Entrée pour valider) ou par \emph{Importer CSV} (une assertion par ligne, colonne \texttt{content} facultative en en-tête). Les assertions de l'administration sont publiées d'office, quelle que soit la politique de modération. Elles sont rattachées à un membre fictif \emph{Animateur}, qui apparaît dans la liste des inscrits.
+  \item Trois listes : \textbf{En attente} (à valider ou rejeter, si la modération est fermée ou IA), \textbf{Approuvées}, \textbf{Rejetées}. Une assertion approuvée peut encore être rejetée, puis supprimée définitivement.
+\end{itemize}
+
+\capture[0.7\linewidth]{direct-moderation.jpg}{Politique de modération et règles de proposition, réglables en cours de séance.}
+
+\subsection{La modération par IA}\label{ia}
+\capture[0.7\linewidth]{moderation-ia.jpg}{Le volet Modération IA.}
+Toutes les fonctions d'IA passent par Gemini.
+\begin{itemize}
+  \item \textbf{Modérer les assertions} : Gemini approuve ou rejette les propositions en attente. Les rejets restent consultables (« Assertions rejetées par l'IA »). Avec la politique « IA », cela tourne automatiquement, à l'intervalle choisi.
+  \item \textbf{Analyser les doublons} : Gemini repère les propositions qui disent la même chose et propose de les \textbf{fusionner}. Une fusion est annulable (« Fusions effectuées »). On peut aussi fusionner automatiquement en fin de vote, ou périodiquement.
+  \item \textbf{Rapport token} : la consommation d'IA de la séance.
+\end{itemize}
+
+\section{Pré-vote et Vote présentiel}
+\subsection{Ce que font les participants}
+\begin{itemize}
+  \item \textbf{Pré-vote} (facultatif) : vote \textbf{à distance}, avant l'événement. Il sert à ceux qui ne viendront pas au début de la séance, ou pas du tout : le jour J, ils ont déjà fini de voter, et l'appli les distingue des présents. Le participant s'inscrit avec son prénom et son nom, reçoit un \textbf{code de rappel} à 4 chiffres (qui lui permet de revenir depuis un autre appareil) et vote. Pas de questions d'accueil.
+  \item \textbf{Vote présentiel} : le jour même. Les nouveaux arrivants s'inscrivent ; ceux qui ont pré-voté confirment leur présence. Tous répondent aux questions d'accueil (si l'onboarding est activé), puis votent. Les \textbf{modérateurs} se déclarent à ce moment-là.
+\end{itemize}
+\begin{attention}
+Seuls les participants \textbf{présents} (vote présentiel) sont répartis en tables. Les votes à distance comptent dans l'analyse « Tous les votants », pas dans l'allocation.
+\end{attention}
+
+\subsection{Suivre le vote}
+\capture[0.6\linewidth]{stats-vote.jpg}{Statistiques en direct.}
+Les statistiques donnent les inscrits, ceux qui ont rempli les questions d'accueil, les votants, les assertions approuvées, et la répartition présents / à distance.
+
+\subsection{Les participants inscrits}
+En haut de \onglet{Tables}, le volet \textbf{Participants inscrits} liste chaque membre : heure et phase d'inscription, questions d'accueil remplies (Q.), a voté (V.), drapeau modérateur.
+\capture[0.7\linewidth]{participants.jpg}{La liste des inscrits, triable par colonne.}
+\begin{itemize}
+  \item \textbf{+ modérateur} donne le drapeau de modérateur à un participant (et un clic sur \emph{modérateur} le retire).
+  \item \textbf{nouveau code} génère un nouveau code de rappel pour qui a perdu le sien. L'ancien cesse de fonctionner : les codes sont stockés chiffrés et ne peuvent pas être relus.
+  \item \textbf{La croix} supprime le participant (avec confirmation).
+\end{itemize}
+
+\subsection{L'analyse des camps}
+\bouton{Analyser les camps} regroupe les participants selon leurs votes, en \textbf{camps d'opinion}.
+\capture[0.75\linewidth]{analyse-camps.jpg}{Trois camps bien séparés sur la carte, puis leurs noms et leurs assertions clivantes.}
+\begin{itemize}
+  \item \textbf{Vue} : tous les votants, ou les présents seulement.
+  \item Indicateurs : nombre de groupes, \emph{silhouette} (de 0 à 1 : plus c'est haut, plus les camps sont nets), part de la variance expliquée par la carte.
+  \item \textbf{Noms des camps} : Gemini les nomme après chaque analyse, dans la limite d'un quota quotidien. Faute de réponse de l'IA, l'appli fabrique un nom à partir des votes (comme sur la capture).
+  \item \textbf{Assertions clivantes} (ce qui distingue chaque camp) et \textbf{assertions consensuelles} (ce que tous les camps approuvent en moyenne).
+  \item \textbf{Automatisation} : \emph{Auto-analyser} relance l'analyse à intervalle régulier (1, 5 ou 15 minutes).
+\end{itemize}
+Plus bas, la \textbf{Synthèse des votes} détaille, assertion par assertion, les d'accord, pas d'accord et passer.
+
+\section{Allocation · Répartir en tables}
+\bouton{Passer en Allocation} ferme le vote. Rien n'est automatique : vous déclenchez le calcul dans \onglet{Tables}.
+
+\capture[0.7\linewidth]{allocation-reglages.jpg}{Le panneau d'allocation, avant calcul.}
+\subsection*{Les réglages}
+\begin{itemize}
+  \item \textbf{Modérateurs présents} : s'il y a plus de modérateurs que de tables à animer, décochez ceux qui n'animeront pas. Sinon, l'algorithme désigne lui-même les derniers inscrits. Un décoché redevient un participant ordinaire. Rien n'est enregistré avant « Appliquer ».
+  \item \textbf{Modérateurs à ajouter} : ceux qui arrivent sous peu, pour que le calcul prévoie leurs tables.
+  \item \textbf{Enregistreurs disponibles} : le nombre de tables que l'on peut enregistrer (pour la transcription). Plus il est élevé, plus l'algorithme découpe en petites tables.
+  \item \textbf{Interdire les tables sans modérateur} : priorité maximale. Si les modérateurs manquent, les autres critères se dégradent d'abord.
+\end{itemize}
+
+\bouton{Calculer la répartition} propose d'abord de relancer l'analyse des camps (\emph{Analyser puis calculer}), puisque la répartition s'appuie sur la dernière analyse. \emph{Calculer sans analyser} garde l'analyse existante.
+
+\subsection*{La proposition}
+\capture[0.72\linewidth]{allocation-proposition.jpg}{La proposition : trois tables de sept, avec leurs critères.}
+Pour chaque table : son effectif, sa composition en camps (C1, C2, C3), le nombre d'\emph{actifs} et de personnes \emph{en public}, et les critères :
+\begin{itemize}
+  \item \textbf{enregistrable} : la table peut être enregistrée (tous ont accepté la transcription) ;
+  \item \textbf{hétérogénéité} : le mélange des camps à la table ;
+  \item \textbf{anciens} : la présence de participants qui connaissent déjà Ecclesia.
+\end{itemize}
+Les avertissements en orange signalent les critères qu'il a fallu dégrader. L'algorithme ne bloque jamais : au pire, il dégrade. Il est aussi \textbf{reproductible} : le relancer sur les mêmes données donne la même répartition. La proposition n'est pas encore en base ; \bouton{Appliquer et créer les tables} la rend effective.
+
+\subsection*{Retoucher les tables}
+\capture[0.72\linewidth]{groupes-table.jpg}{Une table après application : son code, son modérateur, ses participants.}
+\begin{itemize}
+  \item \textbf{Glisser-déposer} un participant d'une table à une autre ; les critères se recalculent en direct, et \emph{Santé des tables} résume les tables conformes.
+  \item \textbf{Modérateur} : \emph{Retirer}, \emph{Remplacer} (glisser un participant dans la case, ou saisir un nom et \emph{Désigner}). Un \emph{modérateur en surplus} garde son drapeau sans animer ; \emph{En faire le principal} le rend titulaire. Il n'y a qu'un modérateur par table.
+  \item \emph{Libérer la modération}, \emph{Refaire une table sans animateur}, \emph{Détacher} (sortir la table de la séance).
+  \item \bouton{+ Table animée} ou \bouton{+ Sans modérateur} : créer une table vide, à peupler.
+  \item \textbf{Récapitulatif} : la liste « table, modérateur, code » à projeter.
+\end{itemize}
+\capture[0.55\linewidth]{recapitulatif.jpg}{Le récapitulatif.}
+
+\section{Débat}
+\bouton{Passer en Débat} : chaque participant voit le numéro de sa table et son camp, et la rejoint d'un clic ; chaque modérateur reçoit l'écran d'animation de la sienne (file de parole, chronos).
+
+\capture[0.72\linewidth]{debat-tables.jpg}{Pendant le débat : le compteur des tables terminées, et le bouton Terminer de chaque table.}
+Une table peut finir avant les autres : son modérateur, ou vous avec \emph{Terminer}, clôt son débat. Ses participants passent alors au questionnaire de fin et au revote, sans attendre les autres tables. Le compteur « 0 / 3 tables ont terminé leur débat » suit l'avancement.
+
+\section{Fin de séance}
+\subsection{Post-vote}
+\begin{minipage}[t]{0.42\linewidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{captures/fin-debat.jpg}\end{minipage}\hfill
+\begin{minipage}[t]{0.54\linewidth}\vspace{0pt}
+Au sortir du débat, l'appli propose deux chemins :
+\begin{itemize}
+  \item \textbf{Passer en post-vote} : le questionnaire de fin s'impose aux participants encore connectés ; chacun voit ses résultats et peut \textbf{revoter}, proposer une assertion, ou voter sur celles qu'il n'a pas vues ;
+  \item \textbf{Clôturer directement} : pas de revote.
+\end{itemize}
+\end{minipage}
+
+\subsection{Clôture}
+\bouton{Passer en Clôturée} met fin à la séance : le revote est coupé, les \textbf{codes de rappel sont effacés} (donnée la plus sensible) et les participants gardent l'accès à leurs résultats. C'est aussi le seul moment où les résultats peuvent devenir publics.
+
+\section{Onglet Analyse}
+\capture[0.72\linewidth]{actions-post-seance.jpg}{Les actions post-séance.}
+\begin{itemize}
+  \item \textbf{Comparaison avant / après débat} : combien de personnes ont changé d'avis (votes modifiés pendant le post-vote). Pour comparer les camps eux-mêmes, relancez une analyse après le post-vote.
+  \item \textbf{Thèmes classés par moyenne}, \textbf{Réponses au questionnaire} (avec le nom des répondants), \textbf{Recrutement modérateurs} (ceux qui se sont proposés dans le questionnaire), \textbf{Sources collaboratives}.
+  \item \textbf{Actions post-séance} :
+  \begin{itemize}
+    \item \emph{Résultats privés / publics} : ouvre les résultats aux visiteurs non inscrits ;
+    \item \emph{Questionnaire forcé} : impose (ou retire) le questionnaire de fin chez les participants connectés ;
+    \item \emph{Exports CSV} : questionnaire, temps de parole, historique ;
+    \item \emph{Sujets non abordés} : les sujets restés en file pendant les débats ;
+    \item \emph{Restitution} : \emph{Extraction données pré-débat}, un fichier JSON (consensus, dissensus, carte et description des camps) d'après le vote d'avant débat.
+  \end{itemize}
+\end{itemize}
+
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\section{Annexe · Débat simple}
+Phases : \textbf{Phase 0 → Débat → Clôturée}. Aucun vote, aucune allocation.
+\begin{itemize}
+  \item À la création, \textbf{une table} est créée automatiquement. D'autres s'ajoutent dans \onglet{Tables} (\emph{+ Table animée}).
+  \item Participants et modérateur entrent par le lien ou le QR code. Le modérateur coche « Je suis le modérateur » et saisit le \textbf{Code Ecclesia}.
+  \item Le volet \emph{Participants inscrits} est en haut de l'onglet Tables. Un questionnaire de fin est proposé à la sortie du débat.
+\end{itemize}
+
+\section{Annexe · Sondage}
+Phases : \textbf{Phase 0 → Vote → Clôturée}. Vote à distance uniquement, ni débat ni tables.
+\begin{itemize}
+  \item \textbf{Mode camps d'opinion} : comme le vote d'une séance complète. Les résultats et les camps sont visibles des participants \emph{pendant} le vote, et publics à la clôture.
+  \item \textbf{Mode consentement} : pour chaque \emph{option}, d'accord ou pas d'accord (pas de « passer »). L'appli affiche les décomptes, sans camps, sans analyse et sans nommage par IA.
+  \item Le volet \emph{Participants inscrits} est en bas de l'onglet En direct.
+\end{itemize}
+
+\section{Annexe · Associations}
+\capture[0.7\linewidth]{associations.jpg}{Le volet Associations de la liste des séances.}
+Une association externe peut organiser ses propres \textbf{débats simples} et \textbf{sondages}, jamais de séance complète.
+\begin{itemize}
+  \item \textbf{Création} (\emph{+ Nouvelle association}) : nom, mot de passe, nombre maximal de séances en cours (3 par défaut ; une séance clôturée libère une place), date d'expiration et note interne facultatives. \emph{Modifier} permet de changer le mot de passe, ce qui ferme les connexions ouvertes de l'association, ou de la désactiver.
+  \item L'association se connecte sur \url{https://ecclesia-cs.github.io/Ecclesia-Animation-Moderateur/#asso}. Elle y retrouve le même écran que vous, restreint à ses séances et aux actions qui lui sont ouvertes.
+  \item Son \textbf{mot de passe} sert aussi à ses modérateurs pour prendre l'animation d'une table, à la place du Code Ecclesia.
+  \item Côté participant, ce qui est propre à Ecclesia (questionnaire, document collaboratif, camps nommés par IA, accueil public) est masqué.
+  \item Ses séances apparaissent dans votre liste avec la mention « Asso : … ». Un mode d'emploi à leur transmettre existe : \texttt{docs/mode-emploi-associations.md}.
+\end{itemize}
+
+\section{Annexe · Les codes}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright}p{3.6cm}X@{}}
+\toprule
+Mot de passe superadmin & Accès à cet espace. \\
+Code Ecclesia & Prendre l'animation d'une table (modérateurs), créer une table hors séance. \\
+Code de séance & Six caractères, dans le lien et le QR code. Public. \\
+Code de table & Six caractères, pour rejoindre une table précise. \\
+Code de rappel & Quatre chiffres, propre à chaque participant, pour revenir depuis un autre appareil. Effacé à la clôture. \\
+Mot de passe d'association & Connexion \texttt{\#asso}, et animation des tables de l'association. \\
+\bottomrule
+\end{tabularx}
+\end{document}

@@ -1,0 +1,64 @@
+\documentclass[11pt]{article}
+\usepackage{ecclesia-guide}
+\begin{document}
+\entete{Guide modérateur · version courte}{Animer une table de débat : la parole, les files, les chronos}{L'essentiel, en une lecture}
+
+Le \textbf{modérateur} anime une table : il donne la parole, la retire, et veille à ce que chacun puisse s'exprimer. L'appli tient les files d'attente et les chronos à sa place. Ce guide suit une séance complète ; la version longue détaille chaque outil, le débat simple et les séances d'association.
+
+\etape{Prendre la modération}
+\noindent\begin{minipage}[t]{0.55\linewidth}\vspace{0pt}
+\textbf{Dans une séance complète}, on devient modérateur pendant le vote présentiel : à l'inscription, cochez \emph{Je suis modérateur de cette séance} et saisissez le \textbf{Code Ecclesia} (l'organisateur peut aussi vous désigner lui-même). À l'allocation, l'appli vous place à la tête d'une table.
+
+Quand le débat s'ouvre, votre écran affiche votre table et son code : touchez \bouton{Accéder à la table}. Vous arrivez sur la \textbf{vue modérateur}.
+
+Arrivé en retard, sans table ? Sur l'écran de votre table, \emph{Je suis modérateur de cette table} et le Code Ecclesia vous en donnent l'animation, si personne ne l'anime déjà.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.4\linewidth}\vspace{0pt}\centering\fcolorbox{sable}{white}{\includegraphics[width=0.92\linewidth]{captures/moderateur-entree.jpg}}\par{\small\itshape\color{gray}L'écran du modérateur à l'ouverture du débat.}\end{minipage}
+
+\begin{astuce}[Un seul modérateur par table]
+Une table n'a qu'un animateur à la fois. Un deuxième modérateur assis à la même table y est un participant ordinaire.
+\end{astuce}
+
+\etape{Lire l'écran}
+\capture[0.8\linewidth]{moderateur-vue.jpg}{La vue modérateur sur ordinateur. Sur téléphone, les blocs s'empilent dans le même ordre.}
+De haut en bas : l'en-tête (\bouton{Documentation}, \bouton{Outils Modo}, \bouton{Quitter}), la \textbf{carte de l'orateur}, les \textbf{deux files d'attente}, le sujet en cours, puis le tableau des participants. À droite (ou en bas sur téléphone), la liste des présents.
+
+\etape{Les deux files d'attente}
+Ce sont les participants qui s'inscrivent dans les files, depuis leur téléphone :
+\begin{itemize}
+  \item \textbf{Prendre la parole sur un autre sujet} : pour lancer un nouveau point. Le participant peut y noter son sujet en quelques mots.
+  \item \textbf{Demander la parole sur le sujet actuel} : pour répondre à ce qui vient d'être dit. Cette file est \textbf{prioritaire} : quand un tour se termine, l'appli la sert d'abord.
+\end{itemize}
+\capture[0.8\linewidth]{moderateur-files.jpg}{Les deux files, avec le temps de parole déjà pris par chacun. La croix retire quelqu'un de la file.}
+Vous pouvez réordonner les files ou y placer quelqu'un en \textbf{glissant} sa ligne (poignée à six points), ou retirer quelqu'un avec la croix.
+
+\etape{Donner et retirer la parole}
+\noindent\begin{minipage}[t]{0.5\linewidth}\vspace{0pt}
+\bouton{Terminer la prise de parole} clôt le tour de l'orateur et donne \textbf{automatiquement} la parole au suivant (file « sujet actuel » d'abord, puis l'autre). Si les deux files sont vides, l'écran affiche \emph{Micro libre}.
+
+Pour donner la parole hors des files, touchez \bouton{Donner la parole} sur la ligne d'un participant, dans le tableau du bas.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\linewidth}\vspace{0pt}\centering\fcolorbox{sable}{white}{\includegraphics[width=0.95\linewidth]{captures/moderateur-orateur.jpg}}\par{\small\itshape\color{gray}L'orateur, son chrono (grand) et la durée de la séance.}\end{minipage}
+
+\etape{Les chronos et la pause}
+Deux chronos tournent : celui de l'\textbf{orateur} et la \textbf{durée de séance} (somme des tours de parole). Le tableau des participants donne le temps total et la part de chacun : c'est votre repère pour faire parler ceux qui se taisent.
+
+\bouton{Pause} met le micro en pause sans perdre le chrono de l'orateur. Ensuite, \emph{Reprendre la parole} lui rend la parole (son chrono repart d'où il s'était arrêté), ou \emph{Passer au suivant} donne la parole au premier des files.
+\capture[0.55\linewidth]{moderateur-pause.jpg}{Le micro en pause.}
+
+\etape{Terminer le débat}
+Deux cas :
+\begin{itemize}
+  \item \textbf{Toutes les tables finissent ensemble} : l'organisateur fait passer la séance en Post-vote. Votre écran affiche la fin de séance, chacun remplit le questionnaire.
+  \item \textbf{Votre table finit avant les autres} : \bouton{Outils Modo} → \emph{Terminer le débat de ma table}, puis confirmez. Toute la table, vous compris, quitte le débat ; les autres tables continuent. Tant que la séance est en débat, vous pouvez \textbf{rouvrir} le débat de votre table depuis votre écran de résultats.
+\end{itemize}
+\capture[0.5\linewidth]{moderateur-fin-debat.jpg}{L'écran qui suit « Terminer le débat de ma table ».}
+
+\begin{attention}[À retenir]
+\begin{itemize}
+  \item Les actions du modérateur s'affichent chez tous les participants de la table en une ou deux secondes ; sur une connexion faible, jusqu'à cinq.
+  \item Ne quittez pas la table (\bouton{Quitter}) pour faire une pause : utilisez \bouton{Pause}.
+  \item La corbeille d'une ligne du tableau \textbf{exclut} le participant de la table et efface son historique de parole.
+\end{itemize}
+\end{attention}
+\end{document}
