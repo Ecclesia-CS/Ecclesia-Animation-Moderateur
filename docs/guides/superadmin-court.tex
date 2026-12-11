@@ -1,0 +1,64 @@
+\documentclass[11pt]{article}
+\usepackage{ecclesia-guide}
+\begin{document}
+\entete{Guide superadmin · version courte}{Mener une séance complète, de la création à la clôture}{L'essentiel, en une lecture}
+
+Une \textbf{séance complète} se déroule en sept phases. Vous passez d'une phase à la suivante à la main, au moment que vous choisissez ; rien ne bascule tout seul.
+
+\begin{center}\small
+\begin{tabular}{ccccccc}
+\textbf{0} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6}\\
+Phase 0 & Pré-vote & Vote présentiel & Allocation & Débat & Post-vote & Clôturée\\
+\footnotesize préparation & \footnotesize à distance & \footnotesize sur place & \footnotesize tables & \footnotesize par table & \footnotesize revote & \footnotesize résultats
+\end{tabular}
+\end{center}
+
+\begin{astuce}[Il existe d'autres formats]
+À la création, on choisit aussi un \textbf{débat simple} (une table modérée, sans vote) ou un \textbf{sondage} (vote à distance, sans débat, en mode \emph{camps d'opinion} ou \emph{consentement}). Les associations ont leur propre accès restreint. Tout cela est détaillé dans la version longue.
+\end{astuce}
+
+\etape{Se connecter et créer la séance}
+\noindent\begin{minipage}[t]{0.56\linewidth}\vspace{0pt}Ouvrez \url{https://ecclesia-cs.github.io/Ecclesia-Animation-Moderateur/#superadmin} et saisissez le mot de passe superadmin. Cliquez \bouton{+ Nouvelle séance}, choisissez \textbf{Séance complète}, donnez un titre, puis \bouton{Créer la séance}. Le reste est facultatif et se règle plus tard.
+
+Les options (modération des propositions, questions d'accueil, visibilité sur l'accueil) sont réglables plus tard, dans la séance.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.36\linewidth}\vspace{0pt}\centering\fcolorbox{sable}{white}{\includegraphics[width=0.95\linewidth]{captures/creation-complete.jpg}}\par{\small\itshape\color{gray}La fenêtre de création. Le type ne change plus ensuite.}\end{minipage}
+
+
+\etape{Préparer (Phase 0)}
+Cliquez sur le titre de la séance pour l'ouvrir. En haut, la \textbf{barre des phases} et son bouton \bouton{Passer en …} ; en dessous, quatre onglets.
+\begin{itemize}
+  \item \onglet{En direct} : ajoutez les \textbf{assertions} sur lesquelles les participants voteront (\emph{+ Ajouter des assertions}, une par une ou par fichier CSV).
+  \item \onglet{Préparation} : le \textbf{lien} et le \textbf{QR code} à diffuser aux participants.
+\end{itemize}
+\capture[0.62\linewidth]{barre-phases.jpg}{La barre des phases : chaque passage demande une confirmation, et l'on peut revenir en arrière.}
+
+\etape{Ouvrir le vote : Pré-vote, puis Vote présentiel}
+\bouton{Passer en Pré-vote} ouvre le vote \textbf{à distance}, avant l'événement. Cette phase est facultative. Elle sert à ceux qui ne viendront pas au début de la séance, ou pas du tout : ils s'inscrivent (prénom et nom), notent leur \textbf{code de rappel} à 4 chiffres et votent à l'avance. Le jour J, au passage en vote présentiel, ils ont déjà fini de voter, et l'appli les distingue des personnes présentes : seuls les présents sont répartis en tables, et l'analyse des camps peut se limiter aux présents. Un pré-votant qui vient sur place confirme sa présence et rejoint les présents.
+
+Le jour J, \bouton{Passer en Vote présentiel} : ceux qui sont sur place confirment leur présence, répondent à trois questions d'accueil et votent. Seuls les présents seront répartis en tables. Les \textbf{modérateurs} se déclarent à l'inscription.
+
+Suivez la participation dans \onglet{En direct}, et validez les propositions des participants si la modération est « Fermée ».
+\capture[0.5\linewidth]{stats-vote.jpg}{Le suivi en direct : inscrits, votants, présents.}
+
+\etape{Analyser les camps et répartir en tables (Allocation)}
+\bouton{Passer en Allocation}, puis onglet \onglet{Tables} : \bouton{Calculer la répartition}. L'appli forme des tables équilibrées (camps d'opinion mélangés, un modérateur par table). Vérifiez la proposition, puis \bouton{Appliquer et créer les tables}. Vous pouvez encore déplacer des participants à la souris.
+\capture[0.55\linewidth]{allocation-proposition.jpg}{La proposition : chaque table, ses camps (C1, C2, C3) et ses critères, en vert quand ils sont respectés.}
+
+\etape{Ouvrir le débat}
+\bouton{Passer en Débat}. Chaque participant voit le numéro de sa table et la rejoint ; chaque modérateur anime la sienne. Dans \onglet{Tables}, vous voyez l'état de chaque table, et le bouton \emph{Récapitulatif} donne la liste « table, modérateur, code » prête à afficher.
+\capture[0.45\linewidth]{recapitulatif.jpg}{Le récapitulatif des tables, à projeter ou à capturer.}
+
+\etape{Terminer : Post-vote, puis Clôture}
+À la fin des débats, \bouton{Passer en Post-vote} : le questionnaire de fin s'affiche chez les participants, qui voient leurs résultats et peuvent \textbf{revoter}. Le post-vote est facultatif : on peut aussi clôturer directement.
+
+\bouton{Passer en Clôturée} met fin à la séance : le revote est coupé et les codes de rappel sont effacés. Dans \onglet{Analyse} → \emph{Actions post-séance}, vous rendez les résultats publics si vous le souhaitez, et vous exportez les données (CSV).
+
+\begin{attention}[À retenir]
+\begin{itemize}
+  \item Chaque changement de phase modifie \textbf{immédiatement} l'écran de tous les participants.
+  \item Une séance encore en Phase 0 peut être supprimée ; une fois ouverte, on la clôture.
+  \item Sans modérateurs déclarés, l'allocation crée des tables sans animateur.
+\end{itemize}
+\end{attention}
+\end{document}
