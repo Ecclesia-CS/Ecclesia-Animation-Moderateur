@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage{ecclesia-guide}
+\begin{document}
+\entete{Rapport codeurs}{Comment le projet est construit, où il tourne, comment on y travaille}{Pour un développeur qui reprend le projet}
+
+\begin{astuce}[État au 8 décembre 2026]
+\textbf{Tout est à jour et tourne normalement.} Les branches \texttt{dev} et \texttt{main} pointent sur le même commit (dernier merge le 23 octobre 2026, chantiers 169 à 175). Aucun chantier n'est en cours, aucune branche de chantier n'est ouverte, aucune migration n'attend d'être appliquée sur la base de production.
+\end{astuce}
+
+\section{Ce que contient le dépôt}
+Le dépôt GitHub \texttt{ecclesia-cs/Ecclesia-Animation-Moderateur} contient deux projets indépendants :
+\begin{enumerate}
+  \item \textbf{L'appli web de modération de débats} (dossier \texttt{src/}) : création de séances, vote sur des assertions, répartition en tables, débat modéré (file de parole, chronos), résultats. C'est le cœur du projet et le sujet de ce rapport.
+  \item \textbf{La transcription des débats} (dossier \texttt{transcription-debat/}) : un outil Python qui tourne hors ligne, sur un ordinateur (Whisper, puis anonymisation et correction). Il ne partage rien avec l'appli web ; sa documentation est dans \texttt{transcription-debat/CLAUDE.md}.
+\end{enumerate}
+
+\section{Les briques et leur rôle}
+L'appli n'a \textbf{pas de serveur à elle}. Le navigateur de chaque utilisateur parle directement à la base de données, qui fait elle-même respecter les droits. Voici les services en jeu :
+
+\renewcommand{\arraystretch}{1.35}
+\begin{xltabular}{\linewidth}{@{}>{\bfseries\color{bleufonce}}p{2.6cm}X@{}}
+\toprule
+GitHub & Le code et son historique. Deux branches comptent : \texttt{main} (production) et \texttt{dev} (test). GitHub lance aussi trois tâches automatiques (\texttt{.github/workflows/}) : publier l'appli sur GitHub Pages à chaque push sur \texttt{main}, faire une sauvegarde chiffrée de la base de production, et envoyer chaque jour un « ping » à la base de production pour la garder éveillée. \\
+Supabase & La base de données (PostgreSQL), et tout ce qui tient lieu de serveur. Il gère l'\emph{authentification anonyme} : chaque visiteur reçoit un identifiant sans créer de compte. Il porte les \emph{règles d'accès} (RLS) et les \emph{fonctions SQL} (RPC) qui vérifient les mots de passe et font les actions sensibles. Il fournit le \emph{temps réel} (Realtime), pour que les écrans se mettent à jour seuls, et deux \emph{Edge Functions}, de petits programmes côté serveur : \texttt{gemini-proxy}, seul chemin vers l'IA, et \texttt{purge-share-images}. \\
+Vercel & L'hébergement du site, en double : il publie \texttt{main} sur l'adresse de production et \texttt{dev} sur une adresse de test stable, automatiquement à chaque push. Chaque déploiement est branché sur sa propre base Supabase. \\
+GitHub Pages & L'hébergement historique de la production (\texttt{ecclesia-cs.github.io/…}), toujours actif en parallèle de Vercel. \\
+Gemini & L'IA de Google : modération des propositions, fusion des doublons, nommage des camps d'opinion. Le navigateur ne l'appelle jamais directement ; il passe par l'Edge Function \texttt{gemini-proxy}, qui détient la clé. \\
+\bottomrule
+\end{xltabular}
+
+\section{Deux environnements : dev et prod}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{Prod} & \textbf{Dev} \\
+\midrule
+Branche & \texttt{main} & \texttt{dev} \\
+Site & GitHub Pages et Vercel (\url{ecclesia-animation-moderateur.vercel.app}) & Vercel (\url{ecclesia-animation-moderateur-git-dev-ecclesia5.vercel.app}) \\
+Base Supabase & \texttt{plpjiehqsxxakbuykmkm} & \texttt{mnjqrlrrzrycuconlfqb} \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+Les deux bases ont le même schéma, mais \textbf{pas les mêmes données} : une séance visible sur dev et absente de prod, c'est normal. Les mots de passe de test (superadmin, Code Ecclesia) sont les mêmes des deux côtés.
+
+\textbf{Le code passe de dev à prod tout seul, par le merge git. Le schéma de la base, jamais.} Une migration SQL doit être appliquée deux fois, à la main : d'abord sur dev pour tester, puis sur prod au moment du merge vers \texttt{main}. Et son fichier \texttt{.sql} est commité dans \texttt{supabase/migrations/} au même moment, sans exception : c'est la seule façon de savoir ensuite ce qui manque à prod.
+
+\begin{attention}[Deux mises en veille automatiques à surveiller]
+\textbf{1. Supabase met en pause une base inactive.} Sur le plan gratuit, un projet qui n'a reçu aucune requête pendant une semaine environ est mis en pause. L'appli affiche alors une erreur de connexion et rien ne marche, mais les données ne sont pas perdues.
+\begin{itemize}
+  \item La \textbf{prod} est protégée par le ping quotidien de GitHub (\texttt{supabase-ping.yml}).
+  \item La \textbf{dev} ne l'est pas : elle s'endort dès qu'on ne teste plus pendant quelques jours. C'était le cas le 8 décembre 2026.
+  \item \textbf{Réveil} : tableau de bord Supabase, bouton « Restore project », ou demander à Claude, qui le fait par son accès Supabase. Il faut compter quelques minutes.
+\end{itemize}
+
+\textbf{2. GitHub suspend les tâches programmées d'un dépôt inactif.} Le dépôt est public, et GitHub \textbf{désactive les tâches automatiques programmées après 60 jours sans commit}. Cela touche les deux tâches quotidiennes : la \textbf{sauvegarde de la base} (\texttt{db-backup.yml}) \emph{et} le \textbf{ping de la prod}. Sans le ping, la prod finit à son tour en pause.
+\begin{itemize}
+  \item \textbf{À se rappeler} : après deux mois sans commit (creux entre deux semestres, par exemple), relancer chaque tâche une fois à la main. Dans GitHub : onglet \emph{Actions}, choisir la tâche, \emph{Enable workflow} si elle est désactivée, puis \emph{Run workflow}. Claude peut aussi le faire.
+  \item Le plus simple : pousser un petit commit sur \texttt{main} au moins une fois tous les deux mois.
+  \item Au 8 décembre 2026, le dernier commit sur \texttt{main} date du 23 octobre : sans nouveau commit, les deux tâches s'arrêtent vers le \textbf{22 décembre 2026}.
+\end{itemize}
+\end{attention}
+
+\section{Comment on travaille : par Claude}
+En pratique, \textbf{on ne modifie presque jamais le projet à la main}. Jules décrit ce qu'il veut à Claude (Claude Code), en français, depuis l'appli Claude ou le web, et Claude :
+\begin{itemize}
+  \item lit et modifie le code, puis le pousse sur GitHub (accès au dépôt) ;
+  \item lit et modifie les bases Supabase dev et prod : requêtes, migrations, réveil d'un projet en pause (connecteur Supabase) ;
+  \item consulte les déploiements et les journaux Vercel (connecteur Vercel) ;
+  \item teste l'appli dans un navigateur qu'il pilote lui-même, et note ce qu'il n'a pas pu vérifier.
+\end{itemize}
+
+Chaque session Claude démarre sans mémoire de la précédente. \textbf{La continuité tient entièrement aux fichiers du dépôt}, en particulier :
+
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\small\raggedright}p{5.6cm}X@{}}
+\toprule
+CLAUDE.md & Lu automatiquement par chaque session : règles du projet, pièges connus, « ne jamais faire ». \\
+docs/chantiers-a-faire.md & La file d'attente : ce qui reste à faire, et la liste des chantiers en cours. \\
+docs/chantiers.md & Le journal : ce qui a été fait, chantier par chantier. \\
+docs/registre-merges-\-en-attente.md & Ce qui est volontairement retenu hors de \texttt{main}, et l'historique des merges vers la prod. \\
+A\_VERIFIER.md & Ce qui reste à vérifier par un humain (ce que le navigateur automatisé ne sait pas tester). \\
+docs/reference-*.md & Les références techniques : modèle de données, fonctions SQL, arborescence. \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Un chantier, du début à la fin}
+Un \emph{chantier} est une tâche numérotée (on en est au 175), dictée par Jules.
+\begin{enumerate}
+  \item Une session crée une branche à partir de \texttt{dev} et déclare le chantier « en cours » dans \texttt{docs/chantiers-a-faire.md}.
+  \item Elle code, applique sa migration éventuelle sur la base \textbf{dev}, et teste au navigateur.
+  \item Elle merge dans \texttt{dev}, met à jour \texttt{docs/chantiers.md} et retire l'entrée « en cours ».
+  \item Plus tard, on fait un merge groupé \texttt{dev} → \texttt{main}, qui suit la recette de \texttt{CLAUDE.md} : on applique les migrations manquantes sur la base \textbf{prod}, puis on vérifie.
+\end{enumerate}
+
+\section{L'architecture du code en bref}
+\begin{itemize}
+  \item \textbf{Front} : React 18, Vite, TypeScript, Tailwind. Navigation par l'adresse après le \texttt{\#} : \texttt{\#session/<code>}, \texttt{\#vote/<code>}, \texttt{\#superadmin}, \texttt{\#asso}…
+  \item \textbf{Sécurité} : la clé publique Supabase est dans le code du site, n'importe qui peut la lire. Toute la protection tient donc à la base. Chaque table a ses règles d'accès (RLS), et chaque action sensible passe par une fonction SQL (\texttt{SECURITY DEFINER}), qui vérifie elle-même le mot de passe haché. Aucun mot de passe n'est jamais comparé dans le navigateur.
+  \item \textbf{Temps réel} : quatre couches qui se rattrapent l'une l'autre, pour tenir dans les navigateurs intégrés comme Messenger, où la connexion temps réel saute souvent : mise à jour locale, diffusion aux autres clients, interrogation toutes les 5 à 10\,s, et rechargement en cas de coupure.
+  \item \textbf{Types de séance} : complète, débat simple, sondage. Les associations ont un accès restreint (\texttt{\#asso}).
+\end{itemize}
+Pour situer un fichier : \texttt{docs/reference-arborescence.md}. Avant d'écrire une fonction SQL, lire \texttt{docs/reference-fonctions-sql.md} : elle existe peut-être déjà.
+
+\end{document}
