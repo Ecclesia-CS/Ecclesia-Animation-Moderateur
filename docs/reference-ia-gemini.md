@@ -8,7 +8,7 @@
 
 ```
 supabase/functions/
-└── gemini-proxy/index.ts   Proxy Gemini Flash (gemini-2.5-flash-lite)
+└── gemini-proxy/index.ts   Proxy Gemini Flash (gemini-3.5-flash-lite)
                              Actions : moderate | merge | name_groups
                              Auth : JWT Supabase via getUser()
                              Clé : GEMINI_API_KEY (secret Supabase)

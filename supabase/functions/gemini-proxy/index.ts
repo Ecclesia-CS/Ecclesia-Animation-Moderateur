@@ -398,7 +398,10 @@ Réponds UNIQUEMENT avec un objet JSON, sans texte avant ni après, sans balises
 // Modèle Gemini effectivement appelé — exposé dans `usage.model` (F19)
 // pour que le rapport de tokens affiche le modèle réel plutôt qu'une
 // valeur supposée côté frontend.
-const MODEL_NAME = 'gemini-2.5-flash-lite'
+// 2026-12-16 : passage de gemini-2.5-flash-lite à gemini-3.5-flash-lite.
+// Les clés API créées récemment (nouveau président) n'ont plus accès à
+// 2.5-flash-lite (404 « no longer available to new users »).
+const MODEL_NAME = 'gemini-3.5-flash-lite'
 
 interface GeminiUsage {
   prompt_tokens: number
